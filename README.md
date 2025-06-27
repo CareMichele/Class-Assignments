@@ -23,9 +23,36 @@
 
 ## Database Tables
 
-- Table `users` - contains xx yy zz
-- Table `something` - contains ww qq ss
-- ...
+### Table "user"
+- `id` - INTEGER PRIMARY KEY AUTOINCREMENT
+- `name` - TEXT NOT NULL
+- `surname` - TEXT NOT NULL
+- `email` - TEXT UNIQUE NOT NULL
+- `role` - TEXT NOT NULL CHECK ('teacher','student')
+
+### Table "assignment"
+- `id` - INTEGER PRIMARY KEY AUTOINCREMENT
+- `question` - TEXT NOT NULL
+- `answer` - TEXT
+- `score` - REAL CHECK (0-30)
+- `status` - TEXT NOT NULL DEFAULT 'open' CHECK ('open','closed')
+- `created_at` - DATETIME DEFAULT CURRENT_TIMESTAMP
+- `evaluated_at` - DATETIME
+- `teacher_id` - INTEGER NOT NULL 
+- FOREIGN KEY (teacher_id) REFERENCES user(id)
+
+### Table "groups"
+- `id` - INTEGER PRIMARY KEY AUTOINCREMENT
+- `assignement_id` - INTEGER NOT NULL
+- FOREIGN KEY (assignment_id) REFERENCES assignment(id)
+
+### Table "group_students"
+- `group_id` - INTEGER NOT NULL
+- `student_id` - INTEGER NOT NULL
+- PRIMARY KEY (group_id,student_id),
+- FOREIGN KEY (group_id) REFERENCES groups(id)
+- FOREIGN KEY (student_id) REFERENCES user(id)
+
 
 ## Main React Components
 

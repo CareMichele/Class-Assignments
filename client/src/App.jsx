@@ -1,35 +1,62 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import 'bootstrap/dist/css/bootstrap.min.css'
+import { useState, useEffect } from 'react'
 import './App.css'
+import Container from 'react-bootstrap/Container';
+import Login from './components/Login';
+import Dashboard from './components/Dashboard';
+import { Navigate } from 'react-router-dom';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [user, setUser] = useState(null);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+  const checkAuth = async () => {
+    try {
+      const res = await fetch('http://localhost:3001/api/auth', {
+        credentials: 'include'
+      });
+
+      if (res.ok) {
+        const user = await res.json();
+        setUser(user);
+      } else {
+        setUser(null);
+      }
+    } catch (err) {
+      setUser(null);
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  checkAuth();
+  }, []);
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <Router>
+      <Container fluid>
+        {checking ? (
+            <p>Loading...</p>
+            ):(
+          <Routes>
+            <Route path="/" element={
+              user ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />
+            } />
+            <Route path="/login" element={
+              user ? <Navigate to="/dashboard" replace /> : <Login onLoginSuccess={setUser} />
+            } />
+            <Route path="/dashboard" element={
+              user ? <Dashboard user={user} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />
+            } />
+            <Route path="*" element={<h1>404 Page Not Found</h1>} />
+          </Routes>
+        )}
+      </Container>
+    </Router>
+    </>)
 }
 
 export default App
