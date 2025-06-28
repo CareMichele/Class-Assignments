@@ -4,7 +4,8 @@ import cors from 'cors';
 import session from 'express-session';
 import passport from 'passport';
 import initPassport from './passport-config.mjs';
-import { getAssignmentForStudent, getUserByEmail, getUserById, addAnswerToAssignment } from './dao.mjs';
+import { getAssignmentForStudent, getUserByEmail, getUserById, 
+  addAnswerToAssignment,getAllStudents, checkGroupConstraints, addAssignment} from './dao.mjs';
 
 initPassport(passport);
 // init express
@@ -115,5 +116,79 @@ app.post('/api/assignments/:assignmentId/answer', isLoggedIn, async (req, res) =
 });
 
 
+app.get('/api/students', isLoggedIn, async (req, res) => {
+  try {
+    const students = await getAllStudents();
+    res.json(students);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// API per validare un gruppo di studenti
+app.post('/api/teachers/:teacherId/validate-group', isLoggedIn, async (req, res) => {
+  try {
+    const teacherId = parseInt(req.params.teacherId);
+    const { studentIds } = req.body;
+
+    // Verifica che l'utente sia il teacher giusto
+    /*if (req.user.role !== 'teacher' || req.user.id !== teacherId) {
+      return res.status(403).json({ message: 'Non autorizzato' });
+    }*/
+
+    if (!studentIds || !Array.isArray(studentIds) || studentIds.length < 2 || studentIds.length > 6) {
+      return res.status(400).json({ 
+        valid: false, 
+        message: 'Il gruppo deve contenere tra 2 e 6 studenti' 
+      });
+    }
+
+    // Controlla tutte le coppie di studenti
+    const violations = await checkGroupConstraints(teacherId, studentIds);
+    
+    if (violations.length > 0) {
+      return res.json({
+        valid: false,
+        message: `I seguenti studenti hanno già collaborato insieme in 2+ assignment: ${violations.join(', ')}`
+      });
+    }
+
+    res.json({ 
+      valid: true, 
+      message: 'Gruppo valido' 
+    });
+
+  } catch (err) {
+    console.error('Errore validazione gruppo:', err);
+    res.status(500).json({ message: 'Errore del server' });
+  }
+});
+
+app.post('/api/assignments', isLoggedIn, async (req, res) => {
+  try{
+    const { question, studentIds } = req.body;
+    const teacherId = req.user.id; // 👈 Prendi dal user loggato
+    const status = 'open'; // 👈 Sempre open alla creazione
+
+    if (!question || !studentIds || studentIds.length < 2) {
+      return res.status(400).json({ message: 'Domanda e almeno 2 studenti richiesti' });
+    }
+
+    // Verifica che l'utente sia un teacher
+    if (req.user.role !== 'teacher') {
+      return res.status(403).json({ message: 'Solo i teacher possono creare assignment' });
+    }
+
+    // Aggiungi l'assegnamento al database
+    const newAssignment = await addAssignment(question, studentIds, teacherId, status);
+    
+    res.status(201).json({ message: 'Assignment creato con successo', assignment: newAssignment });
+
+  }catch (err) {
+    console.error('Errore creazione assignment:', err);
+    res.status(500).json({ message: 'Errore del server' });
+  }
+});
 
 export default app;

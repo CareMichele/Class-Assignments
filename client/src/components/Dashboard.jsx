@@ -1,5 +1,6 @@
 import { useState, useEffect, Fragment } from 'react';
 import { Card, Table, Button, Badge, Alert, Form } from 'react-bootstrap';
+import CreateAssignment from './CreateAssignment'; 
 
 function Dashboard({ user, onLogout }) {
   const [assignments, setAssignments] = useState([]);
@@ -109,6 +110,11 @@ function Dashboard({ user, onLogout }) {
     }
   };
 
+  const handleAssignmentCreated = (newAssignment) => {
+    console.log('Nuovo assignment creato:', newAssignment);
+    // Qui puoi aggiornare la lista degli assignment se necessario
+  };
+
   return (
     <div className="container mt-4">
       <Card>
@@ -127,8 +133,11 @@ function Dashboard({ user, onLogout }) {
         <Card.Body>
           {user.role === 'teacher' ? (
             <div>
-              <h4>Teacher Dashboard</h4>
-              <p>Funzionalità teacher in arrivo...</p>
+              <h4>👨‍🏫 Teacher Dashboard</h4>
+              <CreateAssignment teacherId={user.id} onAssignmentCreated = {handleAssignmentCreated}/>
+              <div className="mt-4">
+                <h5>📝 Your Assignment</h5>
+              </div>
             </div>
           ) : (
             <div>

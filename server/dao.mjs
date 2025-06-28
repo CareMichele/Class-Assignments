@@ -68,3 +68,142 @@ export const addAnswerToAssignment = (assignmentId, studentId, answer) => {
     });
   });
 }
+
+export const getAllStudents = () => {
+  return new Promise((resolve, reject) => {
+    const sql = 'SELECT * FROM user WHERE role = "student"';
+    db.all(sql, [], (err, students) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(students); // ritorna un array di studenti
+      }
+    });
+  });
+}
+// Controlla se un gruppo di studenti viola il vincolo delle 2 collaborazioni
+export const checkGroupConstraints = async (teacherId, studentIds) => {
+  return new Promise((resolve, reject) => {
+    const violations = [];
+    let checksCompleted = 0;
+    const totalChecks = studentIds.length * (studentIds.length - 1) / 2; // Numero di coppie
+
+    if (totalChecks === 0) {
+      return resolve(violations);
+    }
+
+    // Controlla ogni coppia di studenti
+    for (let i = 0; i < studentIds.length; i++) {
+      for (let j = i + 1; j < studentIds.length; j++) {
+        const student1 = studentIds[i];
+        const student2 = studentIds[j];
+
+        const sql = `
+          SELECT COUNT(*) as collaborations
+          FROM assignment a1
+          JOIN groups g1 ON a1.id = g1.assignment_id
+          JOIN group_students gs1 ON g1.id = gs1.group_id
+          JOIN group_students gs2 ON g1.id = gs2.group_id
+          WHERE a1.teacher_id = ? 
+            AND gs1.student_id = ? 
+            AND gs2.student_id = ? 
+            AND gs1.student_id < gs2.student_id
+        `;
+
+        db.get(sql, [teacherId, Math.min(student1, student2), Math.max(student1, student2)], (err, row) => {
+          if (err) {
+            return reject(err);
+          }
+
+          //oggetto della query
+          if (row.collaborations >= 2) {
+            // Trova i nomi degli studenti per il messaggio di errore
+            const sql2 = `SELECT name, surname FROM user WHERE id IN (?, ?)`;
+            db.all(sql2, [student1, student2], (err2, students) => {
+              if (!err2 && students.length === 2) {
+                violations.push(`${students[0].name} ${students[0].surname} & ${students[1].name} ${students[1].surname}`);
+              }
+              
+              checksCompleted++;
+              if (checksCompleted === totalChecks) {
+                resolve(violations);
+              }
+            });
+          } else {
+            checksCompleted++;
+            if (checksCompleted === totalChecks) {
+              resolve(violations);
+            }
+          }
+        });
+      }
+    }
+  });
+};
+
+export const addAssignment = (question, studentIds, teacherId, status) => {
+  return new Promise((resolve, reject) => {
+    //Prima crea l'assignment
+    const sqlAssignment = `
+      INSERT INTO assignment (question, answer, score, status, created_at, evaluated_at, teacher_id)
+      VALUES (?, NULL, NULL, ?, datetime('now'), NULL, ?)
+    `;
+
+    db.run(sqlAssignment, [question, status, teacherId], function(err) {
+      if (err) {
+        return reject(err);
+      }
+
+      const assignmentId = this.lastID; // 👈 ID dell'assignment appena creato
+
+      //crea il gruppo
+      const sqlGroup = `INSERT INTO groups (assignment_id) VALUES (?)`;
+      
+      db.run(sqlGroup, [assignmentId], function(err) {
+        if (err) {
+          return reject(err);
+        }
+
+        const groupId = this.lastID; // 👈 ID del gruppo appena creato
+
+        //aggiungi gli studenti uno per uno
+        addStudentsToGroup(groupId, studentIds)
+          .then(() => {
+            resolve({
+              id: assignmentId,
+              question: question,
+              teacher_id: teacherId,
+              status: status,
+              group_id: groupId,
+              student_ids: studentIds
+            });
+          })
+          .catch(reject);
+      });
+    });
+  });
+};
+
+// 👈 Funzione per aggiungere studenti al gruppo
+const addStudentsToGroup = (groupId, studentIds) => {
+  return new Promise((resolve, reject) => {
+    let studentsAdded = 0;
+    
+    studentIds.forEach(studentId => {
+      const sql = `INSERT INTO group_students (group_id, student_id) VALUES (?, ?)`;
+      
+      db.run(sql, [groupId, studentId], function(err) {
+        if (err) {
+          return reject(err);
+        }
+        
+        studentsAdded++;
+        
+        // 👈 Se ho aggiunto tutti gli studenti, finito!
+        if (studentsAdded === studentIds.length) {
+          resolve();
+        }
+      });
+    });
+  });
+};
