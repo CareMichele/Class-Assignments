@@ -2,6 +2,11 @@
 -- Enable foreign key constraints
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS assignment;
+DROP TABLE IF EXISTS groups;
+DROP TABLE IF EXISTS group_students;
+
 -- Table: user
 CREATE TABLE user (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,14 +27,14 @@ CREATE TABLE assignment (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     evaluated_at DATETIME,
     teacher_id INTEGER NOT NULL,
-    FOREIGN KEY (teacher_id) REFERENCES user(id)
+    FOREIGN KEY (teacher_id) REFERENCES user(id) ON DELETE CASCADE  
 );
 
 -- Table: groups
 CREATE TABLE groups (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     assignment_id INTEGER NOT NULL,
-    FOREIGN KEY (assignment_id) REFERENCES assignment(id)
+    FOREIGN KEY (assignment_id) REFERENCES assignment(id) ON DELETE CASCADE
 );
 
 -- Table: group_students
@@ -37,8 +42,8 @@ CREATE TABLE group_students (
     group_id INTEGER NOT NULL,
     student_id INTEGER NOT NULL,
     PRIMARY KEY (group_id, student_id),
-    FOREIGN KEY (group_id) REFERENCES groups(id),
-    FOREIGN KEY (student_id) REFERENCES user(id)
+    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
+    FOREIGN KEY (student_id) REFERENCES user(id) ON DELETE CASCADE
 );
 
 -- Sample teachers (password: 'teacher' hashed with bcrypt)

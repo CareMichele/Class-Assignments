@@ -207,3 +207,37 @@ const addStudentsToGroup = (groupId, studentIds) => {
     });
   });
 };
+
+export const getAssignmentsByTeacherId = (teacherId) => {
+  return new Promise((resolve, reject) => {
+    const sql = `
+      SELECT a.*
+      FROM assignment a
+      WHERE a.teacher_id = ?
+    `;
+    db.all(sql, [teacherId], (err, assignments) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(assignments); // ritorna un array di assignments
+      }
+    });
+  });
+}
+
+export const updateAssignmentScore = (assignmentId, score) => {
+  return new Promise((resolve, reject) => {
+    const sql = `
+      UPDATE assignment
+      SET score = ?, evaluated_at = datetime('now'), status = 'closed'
+      WHERE id = ?
+    `;
+    db.run(sql, [score, assignmentId], function(err) {
+      if (err) {
+        reject(err);
+      } else {
+        resolve({ assignmentId, score }); // ritorna l'oggetto aggiornato
+      }
+    });
+  });
+}

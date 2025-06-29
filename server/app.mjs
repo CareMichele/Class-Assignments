@@ -5,7 +5,8 @@ import session from 'express-session';
 import passport from 'passport';
 import initPassport from './passport-config.mjs';
 import { getAssignmentForStudent, getUserByEmail, getUserById, 
-  addAnswerToAssignment,getAllStudents, checkGroupConstraints, addAssignment} from './dao.mjs';
+  addAnswerToAssignment,getAllStudents, checkGroupConstraints, addAssignment,
+  getAssignmentsByTeacherId, updateAssignmentScore} from './dao.mjs';
 
 initPassport(passport);
 // init express
@@ -192,3 +193,35 @@ app.post('/api/assignments', isLoggedIn, async (req, res) => {
 });
 
 export default app;
+
+app.get('/api/teachers/:teacherId/assignments', isLoggedIn, async (req, res) => {
+  try {
+    const teacherId = parseInt(req.params.teacherId);
+
+    const assignments = await getAssignmentsByTeacherId(teacherId);
+    res.json(assignments);
+  } catch (err) {
+    console.error('Errore nel caricamento degli assignment:', err);
+    res.status(500).json({ message: 'Errore del server' });
+  }
+});
+
+app.post('/api/assignments/:assignmentId/evaluate', isLoggedIn, async (req, res) => {
+  const { assignmentId } = req.params;
+  const { score } = req.body;
+
+  if (typeof score !== 'number' || score < 0 || score > 30) {
+    return res.status(400).json({ message: 'Il punteggio deve essere un numero tra 0 e 30' });
+  }
+
+  try {
+    const ris = await updateAssignmentScore(assignmentId, score);
+    if (!ris) {
+      return res.status(404).json({ message: 'Assignment non trovato' });
+    }
+    res.json({ message: 'Punteggio assegnato con successo', assignmentId, score });
+  } catch (err) {
+    console.error('Errore durante l\'assegnazione del punteggio:', err);
+    res.status(500).json({ message: 'Errore del server' });
+  }
+});
