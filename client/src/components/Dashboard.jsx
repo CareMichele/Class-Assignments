@@ -3,6 +3,7 @@ import { Card, Button, Badge } from 'react-bootstrap';
 import CreateAssignment from './CreateAssignment'; 
 import TeacherAssignment from './TeacherAssignment';
 import StudentAssignment from './StudentAssignment';
+import ClassStatus from './ClassStatus';
 
 function Dashboard({ user, onLogout }) {
   const [refreshTrigger, setRefreshTrigger] = useState(0); // Per forzare il refresh degli assignment
@@ -20,10 +21,17 @@ function Dashboard({ user, onLogout }) {
     }
   };
 
-  const handleAssignmentCreated = (newAssignment) => {
+  const handleAssignmentCreated = () => {
      // Incrementa il trigger per forzare il refresh di TeacherAssignment
+      console.log('🎯 Assignment creato, refreshTrigger:', refreshTrigger, '→', refreshTrigger + 1);
       setRefreshTrigger(prev => prev+1); 
   };
+  
+  const handleAssignmentEvaluated = () => {
+    // Incrementa il trigger per forzare il refresh di StudentAssignment
+    console.log('📊 Assignment valutato, refreshTrigger:', refreshTrigger, '→', refreshTrigger + 1);
+    setRefreshTrigger(prev => prev + 1);
+  }
 
   return (
     <div className="container mt-4">
@@ -46,13 +54,16 @@ function Dashboard({ user, onLogout }) {
               <h4>👨‍🏫 Teacher Dashboard</h4>
               <CreateAssignment teacherId={user.id} onAssignmentCreated = {handleAssignmentCreated}/>
               <div className="mt-4">
-               <TeacherAssignment teacherId={user.id} refreshTrigger={refreshTrigger}></TeacherAssignment>
+               <TeacherAssignment teacherId={user.id} refreshTrigger={refreshTrigger} onAssignmentEvaluated = {handleAssignmentEvaluated} ></TeacherAssignment>
+              </div>
+              <div className="mt-4">
+                <ClassStatus teacherId={user.id} refreshTrigger={refreshTrigger} />
               </div>
             </div>
           ) : (
             <div>
               <h4>👨‍� Student Dashboard</h4>
-              <StudentAssignment studentId={user.id} />
+              <StudentAssignment studentId={user.id} refreshTrigger={refreshTrigger}/>
             </div>
           )}
         </Card.Body>

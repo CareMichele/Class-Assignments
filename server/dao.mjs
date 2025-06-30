@@ -241,3 +241,142 @@ export const updateAssignmentScore = (assignmentId, score) => {
     });
   });
 }
+
+export const getClassStatusAllStudents = () => {
+  return new Promise((resolve, reject) => {
+    // Prima query: prendi tutti gli studenti
+    const sql = `
+      SELECT id, name, surname, email 
+      FROM user 
+      WHERE role = 'student'
+      ORDER BY name, surname
+    `;
+
+    db.all(sql, [], (err, students) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+
+      // Per ogni studente, calcola i suoi dati
+      const results = [];
+      let completed = 0;
+
+      students.forEach(student => {
+        // Query semplice per contare assignment open/closed di questo studente
+        const sqlStats = `
+          SELECT 
+            COUNT(CASE WHEN a.status = 'open' THEN 1 END) as open_assignments,
+            COUNT(CASE WHEN a.status = 'closed' THEN 1 END) as closed_assignments,
+            COUNT(a.id) as total_assignments
+          FROM assignment a
+          JOIN groups g ON a.id = g.assignment_id
+          JOIN group_students gs ON g.id = gs.group_id
+          WHERE gs.student_id = ?
+        `;
+
+        db.get(sqlStats, [student.id], (err, stats) => {
+          if (err) {
+            reject(err);
+            return;
+          }
+
+          // Query per calcolare la media
+          const sqlAverage = `
+            SELECT 
+              a.score,
+              (SELECT COUNT(*) FROM group_students gs WHERE gs.group_id = g.id) as group_size
+            FROM assignment a
+            JOIN groups g ON a.id = g.assignment_id
+            JOIN group_students gs ON g.id = gs.group_id
+            WHERE gs.student_id = ? AND a.status = 'closed' AND a.score IS NOT NULL
+          `;
+
+          db.all(sqlAverage, [student.id], (err, scores) => {
+            if (err) {
+              reject(err);
+              return;
+            }
+
+            // Calcola la media pesata 
+            let totalWeightedScore = 0;
+            let totalWeight = 0;
+
+            scores.forEach(score => {
+              const weight = 1.0 / score.group_size;
+              totalWeightedScore += score.score * weight;
+              totalWeight += weight;
+            });
+
+            const averageScore = totalWeight > 0 
+              ? Math.round((totalWeightedScore / totalWeight) * 100) / 100 
+              : null;
+
+            // Aggiungi il risultato
+            results.push({
+              id: student.id,
+              name: student.name,
+              surname: student.surname,
+              email: student.email,
+              open_assignments: stats.open_assignments || 0,
+              closed_assignments: stats.closed_assignments || 0,
+              total_assignments: stats.total_assignments || 0,
+              average_score: averageScore
+            });
+
+            completed++;
+            if (completed === students.length) {
+              resolve(results);
+            }
+          });
+        });
+      });
+
+      // Se non ci sono studenti
+      if (students.length === 0) {
+        resolve([]);
+      }
+    });
+  });
+};
+
+export const getStudentScores = (studentId) => {
+  return new Promise((resolve, reject) => {
+    const sql = `
+      SELECT 
+        a.id, a.question, a.score, a.evaluated_at,
+        (SELECT COUNT(*) FROM group_students gs WHERE gs.group_id = g.id) as group_size
+      FROM assignment a
+      JOIN groups g ON a.id = g.assignment_id
+      JOIN group_students gs ON g.id = gs.group_id
+      WHERE gs.student_id = ? AND a.status = 'closed' AND a.score IS NOT NULL
+      ORDER BY a.evaluated_at DESC
+    `;
+
+    db.all(sql, [studentId], (err, assignments) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+
+      // Calcola la media pesata
+      let totalWeightedScore = 0;
+      let totalWeight = 0;
+
+      assignments.forEach(assignment => {
+        const weight = 1.0 / assignment.group_size;
+        totalWeightedScore += assignment.score * weight;
+        totalWeight += weight;
+      });
+
+      const averageScore = totalWeight > 0 
+        ? Math.round((totalWeightedScore / totalWeight) * 100) / 100 
+        : null;
+
+      resolve({
+        assignments: assignments,
+        averageScore: averageScore
+      });
+    });
+  });
+};

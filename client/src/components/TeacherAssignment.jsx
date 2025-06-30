@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Card, Table, Button, Badge, Alert, Modal, Form, Row, Col } from 'react-bootstrap';
+import { Card, Table, Button, Badge, Alert, Modal, Form } from 'react-bootstrap';
 
 
-function TeacherAssignment({teacherId,refreshTrigger}){
+function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -56,6 +56,7 @@ function TeacherAssignment({teacherId,refreshTrigger}){
       return;
     }
     try{
+        console.log('🔥 Valutando assignment:', selectedAssignment.id, 'con voto:', score);
         const response = await fetch(`http://localhost:3001/api/assignments/${selectedAssignment.id}/evaluate`, {
             method: 'POST',
             headers: {
@@ -66,16 +67,23 @@ function TeacherAssignment({teacherId,refreshTrigger}){
         });
 
         if (response.ok) {
+            console.log('✅ Valutazione completata, aggiornando lista...');
             await fetchTeacherAssignments();
             setShowEvaluateModal(false);
             setSelectedAssignment(null);
             setScore('');
             setError('');
+
+            console.log('🔔 Chiamando onAssignmentEvaluated...');
+            if (onAssignmentEvaluated) {
+                onAssignmentEvaluated(); // Notifica il genitore che l'assegnamento è stato valutato
+            }
         } else {
             const errorData = await response.json();
             setError(errorData.message || 'Errore durante la valutazione');
         }
     }catch (err) {
+      console.error('❌ Errore durante la valutazione:', err);
       setError('Errore durante la valutazione. Riprova più tardi.');
     }
   }
@@ -107,6 +115,7 @@ function TeacherAssignment({teacherId,refreshTrigger}){
                   <th>Evaluated_at</th>
                   <th>Status</th>
                   <th>Score</th>
+                  <th>Azioni</th>
                 </tr>
               </thead>
               <tbody>

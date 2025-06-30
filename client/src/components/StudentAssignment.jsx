@@ -1,17 +1,20 @@
 import { useState, useEffect, Fragment } from 'react';
-import { Table, Button, Badge, Alert, Form } from 'react-bootstrap';
+import { Table, Button, Badge, Alert, Form, Card, Row, Col } from 'react-bootstrap';
 
-function StudentAssignment({ studentId }) {
+function StudentAssignment({ studentId, refreshTrigger }) {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [expandedAssignment, setExpandedAssignment] = useState(null);
   const [answers, setAnswers] = useState({});
+  const [averageScore, setAverageScore] = useState(null);
+  const [closedAssignments, setClosedAssignments] = useState([]); // Per gli assignment chiusi
 
   // Carica gli assignment quando il componente si monta
   useEffect(() => {
     fetchStudentAssignments();
-  }, [studentId]);
+    fetchStudentScore();
+  }, [studentId, refreshTrigger]);
 
   const fetchStudentAssignments = async () => {
     try {
@@ -38,6 +41,24 @@ function StudentAssignment({ studentId }) {
       setError('Errore di connessione');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchStudentScore = async () => {
+    try {
+      const response = await fetch(`http://localhost:3001/api/students/${studentId}/scores`, {
+        credentials: 'include'
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setClosedAssignments(data.assignments);
+        setAverageScore(data.averageScore);
+      } else {
+        console.error('Errore nel caricamento dei voti');
+      }
+    } catch (err) {
+      console.error('Errore di connessione per i voti');
     }
   };
 
@@ -98,12 +119,91 @@ function StudentAssignment({ studentId }) {
   return (
     <div>
       {error && <Alert variant="danger">{error}</Alert>}
+
+      <Card className="mb-4">
+        <Card.Header>
+          <h4>📊 I tuoi Voti e Media</h4>
+        </Card.Header>
+        <Card.Body>
+          <Row>
+            <Col md={6}>
+              <h5>
+                🎯 Media Complessiva: {' '}
+                {averageScore !== null ? (
+                  <Badge bg="primary" style={{ fontSize: '1.2em' }}>
+                    {averageScore}/30
+                  </Badge>
+                ) : (
+                  <Badge bg="secondary">Nessun voto</Badge>
+                )}
+              </h5>
+            </Col>
+            <Col md={6}>
+              <h5>
+                📋 Assignment Valutati: {' '}
+                <Badge bg="success">{closedAssignments.length}</Badge>
+              </h5>
+            </Col>
+          </Row>
+
+          {closedAssignments.length > 0 && (
+            <div className="mt-3">
+              <h6>📈 Dettaglio Voti:</h6>
+              <Table responsive size="sm">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Domanda</th>
+                    <th>Gruppo</th>
+                    <th>Voto</th>
+                    <th>Data Valutazione</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {closedAssignments.map(assignment => (
+                    <tr key={assignment.id}>
+                      <td><strong>#{assignment.id}</strong></td>
+                      <td>
+                        <div style={{ maxWidth: '200px' }}>
+                          {assignment.question.length > 50 
+                            ? `${assignment.question.substring(0, 50)}...`
+                            : assignment.question
+                          }
+                        </div>
+                      </td>
+                      <td>
+                        <Badge bg="outline-primary">
+                          {assignment.group_size} studenti
+                        </Badge>
+                      </td>
+                      <td>
+                        <Badge 
+                          bg={assignment.score >= 18 ? 'success' : 'danger'} 
+                          style={{ fontSize: '1em' }}
+                        >
+                          {assignment.score}/30
+                        </Badge>
+                      </td>
+                      <td>
+                        <small>
+                          {new Date(assignment.evaluated_at).toLocaleDateString('it-IT')}
+                        </small>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
+          )}
+        </Card.Body>
+      </Card>
       
-      {loading ? (
-        <div className="text-center">
-          <p>Caricamento assignment...</p>
-        </div>
-      ) : assignments.length === 0 ? (
+      <Card>
+        <Card.Header>
+          <h4>📝 Assignment Aperti</h4>
+        </Card.Header>
+        <Card.Body>
+      {assignments.length === 0 ? (
         <Alert variant="info">
           🎉 Non hai assignment aperti al momento!
         </Alert>
@@ -111,37 +211,52 @@ function StudentAssignment({ studentId }) {
         <Table striped bordered hover responsive>
           <thead className="table-dark">
             <tr>
-              <th>#</th>
-              <th>Domanda</th>
-              <th>Gruppo</th>
-              <th>Stato</th>
-              <th>Azioni</th>
+              <th>ID</th>
+                  <th>Question</th>
+                  <th>Answer</th>
+                  <th>Gruppo</th>
+                  <th>Creato</th>
+                  <th>Azioni</th>
             </tr>
           </thead>
           <tbody>
-            {assignments.map((assignment, index) => (
-              <Fragment key={assignment.id}>
-              <tr>
-                <td>{index + 1}</td>
-                <td>
-                  <strong>{assignment.question}</strong>
-                </td>
-                <td>
-                  <Badge bg="secondary">Gruppo {assignment.group_id}</Badge>
-                </td>
-                <td>
-                  <Badge bg="warning">Aperto</Badge>
-                </td>
-                <td>
-                  <Button 
-                    variant="primary" 
-                    size="sm"
-                    onClick={handleAnswer(assignment.id)}
-                  >
-                    {expandedAssignment === assignment.id ? '❌ Chiudi' :'📝 Rispondi'}
-                  </Button>
-                </td>
-              </tr>
+            {assignments.map((assignment) => (
+                  <Fragment key={assignment.id}>
+                    <tr>
+                      <td><strong>#{assignment.id}</strong></td>
+                      <td>
+                        <div style={{ maxWidth: '200px' }}>
+                          {assignment.question.length > 50 
+                            ? `${assignment.question.substring(0, 50)}...`
+                            : assignment.question
+                          }
+                        </div>
+                      </td>
+                      <td>
+                        {assignment.answer ? (
+                          <Badge bg="success">✅ Risposto</Badge>
+                        ) : (
+                          <Badge bg="warning">⏳ Da rispondere</Badge>
+                        )}
+                      </td>
+                      <td>
+                        <Badge bg="outline-primary">
+                          {assignment.students ? assignment.students.length : 0} studenti
+                        </Badge>
+                      </td>
+                      <td>
+                        <small>{new Date(assignment.created_at).toLocaleDateString('it-IT')}</small>
+                      </td>
+                      <td>
+                        <Button 
+                          variant={assignment.answer ? "outline-primary" : "primary"}
+                          size="sm"
+                          onClick={handleAnswer(assignment.id)}
+                        >
+                          {assignment.answer ? "✏️ Modifica" : "✍️ Rispondi"}
+                        </Button>
+                      </td>
+                    </tr>
 
               {/*riga espandibile*/} 
               {expandedAssignment === assignment.id && (
@@ -182,6 +297,8 @@ function StudentAssignment({ studentId }) {
           </tbody>
         </Table>
       )}
+      </Card.Body>
+      </Card>
     </div>
   );
 }

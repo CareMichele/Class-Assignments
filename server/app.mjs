@@ -6,7 +6,8 @@ import passport from 'passport';
 import initPassport from './passport-config.mjs';
 import { getAssignmentForStudent, getUserByEmail, getUserById, 
   addAnswerToAssignment,getAllStudents, checkGroupConstraints, addAssignment,
-  getAssignmentsByTeacherId, updateAssignmentScore} from './dao.mjs';
+  getAssignmentsByTeacherId, updateAssignmentScore,
+  getClassStatusAllStudents,getStudentScores} from './dao.mjs';
 
 initPassport(passport);
 // init express
@@ -224,4 +225,32 @@ app.post('/api/assignments/:assignmentId/evaluate', isLoggedIn, async (req, res)
     console.error('Errore durante l\'assegnazione del punteggio:', err);
     res.status(500).json({ message: 'Errore del server' });
   }
+});
+
+
+app.get('/api/teachers/:teacherId/class-status', isLoggedIn, async (req, res) => {
+  try {
+    //const teacherId = parseInt(req.params.teacherId);
+
+    const classStatus = await getClassStatusAllStudents();
+
+
+    res.json(classStatus);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+app.get('/api/students/:studentId/scores', isLoggedIn, async (req, res) => {
+  try{
+    const studentId = parseInt(req.params.studentId);
+
+    const scores = await getStudentScores(studentId);
+    res.json(scores);
+  }catch (err) {
+    console.error('Errore nel caricamento dei punteggi dello studente:', err);
+    res.status(500).json({ message: 'Errore del server' });
+  }
+  
 });
