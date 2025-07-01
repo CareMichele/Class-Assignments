@@ -10,7 +10,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
   const [selectedAssignment, setSelectedAssignment] = useState(null);
   const [score, setScore] = useState('');
 
-  // Carica gli assignment del teacher
+  // Load teacher's assignments
   useEffect(() => {
     if (teacherId) {
       fetchTeacherAssignments();
@@ -28,10 +28,10 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
         const data = await response.json();
         setAssignments(data);
       } else {
-        setError('Errore nel caricamento degli assignment');
+        setError('Error loading assignments');
       }
     } catch (err) {
-      setError('Errore di connessione');
+      setError('Connection error');
     } finally {
       setLoading(false);
     }
@@ -39,7 +39,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
 
   const handleEvaluate = (assignment) => {
     setSelectedAssignment(assignment);
-    setScore(assignment.score || ''); // Precarica il punteggio se già presente
+    setScore(assignment.score || ''); // Preload score if already present
     setShowEvaluateModal(true);
   };
 
@@ -52,11 +52,10 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
 
   const submitEvaluation = async () => {
     if (!score || score < 0 || score > 30) {
-      setError('Il voto deve essere tra 0 e 30');
+      setError('Score must be between 0 and 30');
       return;
     }
     try{
-        console.log('🔥 Valutando assignment:', selectedAssignment.id, 'con voto:', score);
         const response = await fetch(`http://localhost:3001/api/assignments/${selectedAssignment.id}/evaluate`, {
             method: 'POST',
             headers: {
@@ -67,24 +66,21 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
         });
 
         if (response.ok) {
-            console.log('✅ Valutazione completata, aggiornando lista...');
             await fetchTeacherAssignments();
             setShowEvaluateModal(false);
             setSelectedAssignment(null);
             setScore('');
             setError('');
 
-            console.log('🔔 Chiamando onAssignmentEvaluated...');
             if (onAssignmentEvaluated) {
-                onAssignmentEvaluated(); // Notifica il genitore che l'assegnamento è stato valutato
+                onAssignmentEvaluated(); // Notify parent that assignment was evaluated
             }
         } else {
             const errorData = await response.json();
-            setError(errorData.message || 'Errore durante la valutazione');
+            setError(errorData.message || 'Error during evaluation');
         }
     }catch (err) {
-      console.error('❌ Errore durante la valutazione:', err);
-      setError('Errore durante la valutazione. Riprova più tardi.');
+      setError('Error during evaluation. Please try again.');
     }
   }
 
@@ -93,16 +89,16 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
     <>
       <Card>
         <Card.Header>
-          <h4>📋 I tuoi Assignment</h4>
+          <h4>📋 Your Assignments</h4>
         </Card.Header>
         <Card.Body>
           {error && <Alert variant="danger">{error}</Alert>}
 
           {assignments.length === 0 ? (
             <Alert variant="info">
-              📝 Non hai ancora creato nessun assignment.
+              📝 You haven't created any assignments yet.
               <br />
-              Utilizza il form sopra per crearne uno!
+              Use the form above to create one!
             </Alert>
           ) : (
             <Table responsive striped hover>
@@ -115,7 +111,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                   <th>Evaluated_at</th>
                   <th>Status</th>
                   <th>Score</th>
-                  <th>Azioni</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,7 +136,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                           </p>
                         </div>
                       ) : (
-                        <Badge bg="warning">⏳ In attesa</Badge>
+                        <Badge bg="warning">⏳ Waiting</Badge>
                       )}
                     </td>
                     <td>{new Date(assignment.created_at).toLocaleDateString()}</td>
@@ -166,12 +162,12 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                                 size="sm"
                                 onClick={() => handleEvaluate(assignment)}
                                 >
-                                📝 Valuta
+                                📝 Evaluate
                             </Button>
                          ) : assignment.status === 'closed' ? (
-                        <Badge bg="secondary">✅ Valutato</Badge>
+                        <Badge bg="secondary">✅ Evaluated</Badge>
                         ) : (
-                            <Badge bg="warning">⏳ Attesa risposta</Badge>
+                            <Badge bg="warning">⏳ Waiting Answer</Badge>
                         )}
                     </td>
                   </tr>
@@ -185,25 +181,25 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
 
        <Modal show={showEvaluateModal} onHide={handleCloseModal} size="lg">
         <Modal.Header closeButton>
-          <Modal.Title>📝 Valuta Assignment #{selectedAssignment?.id}</Modal.Title>
+          <Modal.Title>📝 Evaluate Assignment #{selectedAssignment?.id}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           {selectedAssignment && (
             <div>
-              {/* Mostra eventuali errori nel modal */}
+              {/* Show any errors in modal */}
               {error && <Alert variant="danger">{error}</Alert>}
 
               <div className="mb-3">
-                <h6>📋 Domanda:</h6>
+                <h6>📋 Question:</h6>
                 <div className="bg-light p-3 rounded border">
                   {selectedAssignment.question}
                 </div>
               </div>
 
-              {/* Mostra studenti del gruppo se disponibili */}
+              {/* Show group students if available */}
               {selectedAssignment.students && selectedAssignment.students.length > 0 && (
                 <div className="mb-3">
-                  <h6>👥 Gruppo:</h6>
+                  <h6>👥 Group:</h6>
                   <div>
                     {selectedAssignment.students.map(student => (
                       <Badge key={student.id} bg="primary" className="me-1">
@@ -215,7 +211,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
               )}
 
               <div className="mb-3">
-                <h6>✏️ Risposta degli studenti:</h6>
+                <h6>✏️ Students' Answer:</h6>
                 <div 
                   className="bg-light p-3 rounded border" 
                   style={{ 
@@ -224,40 +220,37 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                     whiteSpace: 'pre-wrap' 
                   }}
                 >
-                  {selectedAssignment.answer || 'Nessuna risposta fornita'}
+                  {selectedAssignment.answer || 'No answer provided'}
                 </div>
               </div>
 
               <Form.Group>
                 <Form.Label>
-                  <strong>🎯 Voto (0-30):</strong>
+                  <strong>🎯 Score (0-30):</strong>
                 </Form.Label>
                 <Form.Control
                   type="number"
                   min="0"
                   max="30"
-                  step="0.5"
+                  step="1"
                   value={score}
                   onChange={(e) => setScore(e.target.value)}
-                  placeholder="Inserisci un voto da 0 a 30"
+                  placeholder="Enter a score from 0 to 30"
                 />
-                <Form.Text className="text-muted">
-                  Puoi inserire anche mezzi voti (es: 25.5)
-                </Form.Text>
               </Form.Group>
             </div>
           )}
         </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={handleCloseModal}>
-            ❌ Annulla
+            ❌ Cancel
           </Button>
           <Button 
             variant="success" 
             onClick={submitEvaluation}
             disabled={!score || score < 0 || score > 30}
           >
-            ✅ Conferma Valutazione
+            ✅ Confirm Evaluation
           </Button>
         </Modal.Footer>
       </Modal>

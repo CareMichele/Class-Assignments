@@ -60,7 +60,7 @@ function Login({ onLoginSuccess }) {
           </Form.Group>
           
           <Button variant="primary" type="submit" className="w-100" disabled={loading}>
-            {loading ? 'Accesso in corso...' : 'Login'}
+            {loading ? 'Logging in...' : 'Login'}
           </Button>
         </Form>
       </Card.Body>

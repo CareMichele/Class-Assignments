@@ -6,7 +6,7 @@ import StudentAssignment from './StudentAssignment';
 import ClassStatus from './ClassStatus';
 
 function Dashboard({ user, onLogout }) {
-  const [refreshTrigger, setRefreshTrigger] = useState(0); // Per forzare il refresh degli assignment
+  const [refreshTrigger, setRefreshTrigger] = useState(0); // To force assignment refresh
 
   const handleLogout = async () => {
     try {
@@ -16,20 +16,17 @@ function Dashboard({ user, onLogout }) {
       });
       onLogout();
     } catch (err) {
-      console.error('Logout error:', err);
-      onLogout(); // Logout anche se c'è errore
+      onLogout(); // Logout even if there's an error
     }
   };
 
   const handleAssignmentCreated = () => {
-     // Incrementa il trigger per forzare il refresh di TeacherAssignment
-      console.log('🎯 Assignment creato, refreshTrigger:', refreshTrigger, '→', refreshTrigger + 1);
+     // Increment trigger to force TeacherAssignment refresh
       setRefreshTrigger(prev => prev+1); 
   };
   
   const handleAssignmentEvaluated = () => {
-    // Incrementa il trigger per forzare il refresh di StudentAssignment
-    console.log('📊 Assignment valutato, refreshTrigger:', refreshTrigger, '→', refreshTrigger + 1);
+    // Increment trigger to force StudentAssignment refresh
     setRefreshTrigger(prev => prev + 1);
   }
 
@@ -62,7 +59,7 @@ function Dashboard({ user, onLogout }) {
             </div>
           ) : (
             <div>
-              <h4>👨‍� Student Dashboard</h4>
+              <h4>👨‍🎓 Student Dashboard</h4>
               <StudentAssignment studentId={user.id} refreshTrigger={refreshTrigger}/>
             </div>
           )}

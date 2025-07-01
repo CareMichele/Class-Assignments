@@ -25,10 +25,10 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
         const students = await response.json();
         setAllStudents(students);
       } else {
-        setError('Errore nel caricamento degli studenti');
+        setError('Error loading students');
       }
     } catch (err) {
-      setError('Errore di connessione');
+      setError('Connection error');
     }
   };
 
@@ -38,10 +38,10 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
         return prev.filter(id => id !== studentId);
       } else {
         if (prev.length >= 6) {
-          setError('Puoi selezionare massimo 6 studenti per gruppo');
+          setError('You can select maximum 6 students per group');
           return prev;
         }
-        return [...prev, studentId]; //aggiunge studente se ce ne sono meno di 6
+        return [...prev, studentId]; //add student if there are less than 6
       }
     });
     setError('');
@@ -52,19 +52,19 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
     setError('');
     setSuccess('');
 
-    // Validazioni
+    // Validations
     if (!question.trim()) {
-      setError('La domanda è obbligatoria');
+      setError('Question is required');
       return;
     }
 
     if (selectedStudents.length < 2) {
-      setError('Devi selezionare almeno 2 studenti per il gruppo');
+      setError('You must select at least 2 students for the group');
       return;
     }
 
     if (selectedStudents.length > 6) {
-      setError('Puoi selezionare massimo 6 studenti per il gruppo');
+      setError('You can select maximum 6 students for the group');
       return;
     }
 
@@ -87,7 +87,7 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
 
       if (response.ok) {
         const newAssignment = await response.json();
-        setSuccess('Assignment creato con successo!');
+        setSuccess('Assignment created successfully!');
         
         // Reset form
         setQuestion('');
@@ -98,31 +98,31 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
         }
       } else {
         const errorData = await response.json();
-        setError(errorData.message || 'Errore nella creazione dell\'assignment');
+        setError(errorData.message || 'Error creating assignment');
       }
     } catch (err) {
-      setError('Errore di connessione durante la creazione');
+      setError('Connection error during creation');
     } finally {
       setLoading(false);
     }
   };
 
-  // 👈 Gestisce l'apertura del modal
+  // Handle opening modal
   const handleOpenModal = () => {
     setShowModal(true);
-    setError(''); // Reset errori
+    setError(''); // Reset errors
   };
 
-  // 👈 Gestisce la chiusura del modal
+  // Handle closing modal
   const handleCloseModal = () => {
     setShowModal(false);
     setError('');
   };
 
-  // 👈 Conferma selezione studenti e chiude modal
+  // Confirm student selection and close modal
   const handleConfirmGroup = async () => {
     if (selectedStudents.length < 2) {
-      setError('Devi selezionare almeno 2 studenti per il gruppo');
+      setError('You must select at least 2 students for the group');
       return;
     }
     try{
@@ -143,14 +143,14 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
                 setError('');
             }
             else{
-                setError(result.message || 'Alcuni studenti hanno già collaborato troppo spesso insieme');
+                setError(result.message || 'Some students have already collaborated too often together');
             }
         }else{
             const errorData = await response.json();
-            setError(errorData.message || 'Errore nella conferma del gruppo');
+            setError(errorData.message || 'Error confirming group');
         }
     }catch (err) {
-      setError('Errore nella conferma del gruppo');
+      setError('Error confirming group');
     }
   };
 
@@ -165,12 +165,7 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
           {success && <Alert variant="success">{success}</Alert>}
 
           <Form onSubmit={handleSubmit}>
-            {/* Debug info */}
-            <div className="mb-2 small text-muted">
-              Debug: Question={question.length} chars, Students={selectedStudents.length}, Loading={loading.toString()}
-            </div>
-            
-            {/* Campo domanda */}
+            {/* Question field */}
             <Form.Group className="mb-3">
               <Form.Label>Question of Assignment *</Form.Label>
               <Form.Control
@@ -184,7 +179,7 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
               />
             </Form.Group>
 
-            {/* Gruppo selezionato */}
+            {/* Selected group */}
             <Form.Group className="mb-3">
               <Form.Label>Selected Group</Form.Label>
               <div className="d-flex align-items-center gap-3">
@@ -216,7 +211,7 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
               </div>
             </Form.Group>
 
-            {/* Pulsanti */}
+            {/* Buttons */}
             <div className="d-flex gap-2">
               <Button 
                 type="submit" 
@@ -244,7 +239,7 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
         </Card.Body>
       </Card>
 
-      {/* 👈 Modal per selezione studenti */}
+      {/* Modal for student selection */}
       <Modal show={showModal} onHide={handleCloseModal} size="lg">
         <Modal.Header closeButton>
           <Modal.Title>👥 Select Students for Group</Modal.Title>
@@ -283,7 +278,7 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
             </div>
           )}
 
-          {/* Anteprima studenti selezionati */}
+          {/* Preview of selected students */}
           {selectedStudents.length > 0 && (
             <div className="mt-3 p-2 bg-light rounded">
               <h6>Selected Students:</h6>

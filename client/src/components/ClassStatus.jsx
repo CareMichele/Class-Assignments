@@ -10,7 +10,7 @@ function ClassStatus({ teacherId, refreshTrigger }) {
   useEffect(() => {
     console.log('🔄 ClassStatus useEffect triggered, refreshTrigger:', refreshTrigger);
     fetchClassStatus();
-  }, [teacherId, refreshTrigger]); // 👈 AGGIUNGI refreshTrigger
+  }, [teacherId, refreshTrigger]); // ADD refreshTrigger
 
   const fetchClassStatus = async () => {
     try {
@@ -23,11 +23,11 @@ function ClassStatus({ teacherId, refreshTrigger }) {
         const data = await response.json();
         setStudents(data);
       } else {
-        setError('Errore nel caricamento dello stato della classe');
+        setError('Error loading class status');
       }
     } catch (err) {
-      console.error('Errore:', err);
-      setError('Errore di connessione');
+      console.error('Error:', err);
+      setError('Connection error');
     } finally {
       setLoading(false);
     }
@@ -53,7 +53,7 @@ function ClassStatus({ teacherId, refreshTrigger }) {
   if (loading) {
     return (
       <div className="text-center">
-        <p>Caricamento stato della classe...</p>
+        <p>Loading class status...</p>
       </div>
     );
   }
@@ -100,11 +100,11 @@ function ClassStatus({ teacherId, refreshTrigger }) {
           <thead className="table-dark">
             <tr>
               <th>#</th>
-              <th>👤 Studente</th>
-              <th>📂 Assignment Aperti</th>
-              <th>✅ Assignment Chiusi</th>
-              <th>📊 Totale</th>
-              <th>⭐ Media Voti</th>
+              <th>👤 Student</th>
+              <th>📂 Open Assignments</th>
+              <th>✅ Closed Assignments</th>
+              <th>📊 Total</th>
+              <th>⭐ Average Score</th>
             </tr>
           </thead>
           <tbody>

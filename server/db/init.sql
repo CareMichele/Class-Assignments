@@ -22,7 +22,7 @@ CREATE TABLE assignment (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     question TEXT NOT NULL,
     answer TEXT,
-    score REAL CHECK (score >= 0 AND score <= 30),
+    score INTEGER CHECK (score >= 0 AND score <= 30),
     status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     evaluated_at DATETIME,

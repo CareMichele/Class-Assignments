@@ -63,7 +63,7 @@ export const addAnswerToAssignment = (assignmentId, studentId, answer) => {
       if (err) {
         reject(err);
       } else {
-        resolve({ assignmentId, studentId, answer }); // ritorna l'oggetto inserito
+        resolve({ assignmentId, studentId, answer }); // return the inserted object
       }
     });
   });
@@ -115,9 +115,9 @@ export const checkGroupConstraints = async (teacherId, studentIds) => {
             return reject(err);
           }
 
-          //oggetto della query
+          // query result
           if (row.collaborations >= 2) {
-            // Trova i nomi degli studenti per il messaggio di errore
+            // Find student names for error message
             const sql2 = `SELECT name, surname FROM user WHERE id IN (?, ?)`;
             db.all(sql2, [student1, student2], (err2, students) => {
               if (!err2 && students.length === 2) {
@@ -236,7 +236,7 @@ export const updateAssignmentScore = (assignmentId, score) => {
       if (err) {
         reject(err);
       } else {
-        resolve({ assignmentId, score }); // ritorna l'oggetto aggiornato
+        resolve({ assignmentId, score }); // return the updated object
       }
     });
   });

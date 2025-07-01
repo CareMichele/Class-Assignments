@@ -152,7 +152,7 @@ app.post('/api/teachers/:teacherId/validate-group', isLoggedIn, async (req, res)
     if (violations.length > 0) {
       return res.json({
         valid: false,
-        message: `I seguenti studenti hanno già collaborato insieme in 2+ assignment: ${violations.join(', ')}`
+        message: `The following students have already collaborated together in 2+ assignments: ${violations.join(', ')}`
       });
     }
 
@@ -162,8 +162,8 @@ app.post('/api/teachers/:teacherId/validate-group', isLoggedIn, async (req, res)
     });
 
   } catch (err) {
-    console.error('Errore validazione gruppo:', err);
-    res.status(500).json({ message: 'Errore del server' });
+    console.error('Group validation error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
@@ -188,8 +188,8 @@ app.post('/api/assignments', isLoggedIn, async (req, res) => {
     res.status(201).json({ message: 'Assignment creato con successo', assignment: newAssignment });
 
   }catch (err) {
-    console.error('Errore creazione assignment:', err);
-    res.status(500).json({ message: 'Errore del server' });
+    console.error('Assignment creation error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
@@ -202,8 +202,8 @@ app.get('/api/teachers/:teacherId/assignments', isLoggedIn, async (req, res) => 
     const assignments = await getAssignmentsByTeacherId(teacherId);
     res.json(assignments);
   } catch (err) {
-    console.error('Errore nel caricamento degli assignment:', err);
-    res.status(500).json({ message: 'Errore del server' });
+    console.error('Error loading assignments:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
@@ -222,8 +222,8 @@ app.post('/api/assignments/:assignmentId/evaluate', isLoggedIn, async (req, res)
     }
     res.json({ message: 'Punteggio assegnato con successo', assignmentId, score });
   } catch (err) {
-    console.error('Errore durante l\'assegnazione del punteggio:', err);
-    res.status(500).json({ message: 'Errore del server' });
+    console.error('Error during score assignment:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
@@ -249,8 +249,8 @@ app.get('/api/students/:studentId/scores', isLoggedIn, async (req, res) => {
     const scores = await getStudentScores(studentId);
     res.json(scores);
   }catch (err) {
-    console.error('Errore nel caricamento dei punteggi dello studente:', err);
-    res.status(500).json({ message: 'Errore del server' });
+    console.error('Error loading student scores:', err);
+    res.status(500).json({ message: 'Server error' });
   }
   
 });

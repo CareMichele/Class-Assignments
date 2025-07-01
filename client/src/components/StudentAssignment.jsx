@@ -8,9 +8,9 @@ function StudentAssignment({ studentId, refreshTrigger }) {
   const [expandedAssignment, setExpandedAssignment] = useState(null);
   const [answers, setAnswers] = useState({});
   const [averageScore, setAverageScore] = useState(null);
-  const [closedAssignments, setClosedAssignments] = useState([]); // Per gli assignment chiusi
+  const [closedAssignments, setClosedAssignments] = useState([]); // For closed assignments
 
-  // Carica gli assignment quando il componente si monta
+  // Load assignments when component mounts
   useEffect(() => {
     fetchStudentAssignments();
     fetchStudentScore();
@@ -30,15 +30,15 @@ function StudentAssignment({ studentId, refreshTrigger }) {
         const initialAnswers = {};
         data.forEach(a => {
           if (a.answer) {
-            initialAnswers[a.id] = a.answer; // Precarica la risposta se già presente
+            initialAnswers[a.id] = a.answer; // Preload answer if already present
           }
         });
-        setAnswers(initialAnswers); // Inizializza lo stato delle risposte
+        setAnswers(initialAnswers); // Initialize answers state
       } else {
-        setError('Errore nel caricamento degli assignment');
+        setError('Error loading assignments');
       }
     } catch (err) {
-      setError('Errore di connessione');
+      setError('Connection error');
     } finally {
       setLoading(false);
     }
@@ -55,22 +55,22 @@ function StudentAssignment({ studentId, refreshTrigger }) {
         setClosedAssignments(data.assignments);
         setAverageScore(data.averageScore);
       } else {
-        console.error('Errore nel caricamento dei voti');
+        console.error('Error loading scores');
       }
     } catch (err) {
-      console.error('Errore di connessione per i voti');
+      console.error('Connection error for scores');
     }
   };
 
   const handleAnswer = (assignmentId) => () => {
     if(expandedAssignment === assignmentId) {
-      setExpandedAssignment(null); // Chiude l'assegnamento se già aperto
+      setExpandedAssignment(null); // Close assignment if already open
     }else{
-      setExpandedAssignment(assignmentId); // Apre il form per rispondere
+      setExpandedAssignment(assignmentId); // Open form to answer
     }
   };
 
-  //gestisce il cambio di testo nella textarea
+  //handle text change in textarea
   const handleAnswerChange = (assignmentId, answer) => {
     setAnswers(prevAnswers => ({
       ...prevAnswers,
@@ -93,26 +93,26 @@ function StudentAssignment({ studentId, refreshTrigger }) {
         credentials: 'include',
         body: JSON.stringify({ answer }),
       });
-      setExpandedAssignment(null); // Chiude il form dopo l'invio
+      setExpandedAssignment(null); // Close form after submission
       if (response.ok) {
         const data = await response.json();
         /*
-        Copia tutte le vecchie risposte (...prevAnswers)
-        Sovrascrive solo la risposta associata a assignmentId, mettendola a stringa vuota ''
+        Copy all old answers (...prevAnswers)
+        Override only the answer associated with assignmentId, setting it to empty string ''
         */ 
         setAnswers(prevAnswers => ({
           ...prevAnswers,
-          [assignmentId]: '' // Resetta la risposta dopo l'invio
+          [assignmentId]: '' // Reset answer after submission
         }));
-        fetchStudentAssignments(); // Ricarica gli assignment per mostrare lo stato aggiornato
+        fetchStudentAssignments(); // Reload assignments to show updated state
       } else {
         const errorData = await response.json();
-        setError(errorData.message || 'Errore durante l\'invio della risposta');
+        setError(errorData.message || 'Error during answer submission');
       }
 
     }catch (err){
-      console.error('Errore durante l\'invio della risposta:', err);
-      setError('Errore durante l\'invio della risposta');
+      console.error('Error during answer submission:', err);
+      setError('Error during answer submission');
     }
   };
 
@@ -122,25 +122,25 @@ function StudentAssignment({ studentId, refreshTrigger }) {
 
       <Card className="mb-4">
         <Card.Header>
-          <h4>📊 I tuoi Voti e Media</h4>
+          <h4>📊 Your Scores and Average</h4>
         </Card.Header>
         <Card.Body>
           <Row>
             <Col md={6}>
               <h5>
-                🎯 Media Complessiva: {' '}
+                🎯 Overall Average: {' '}
                 {averageScore !== null ? (
                   <Badge bg="primary" style={{ fontSize: '1.2em' }}>
                     {averageScore}/30
                   </Badge>
                 ) : (
-                  <Badge bg="secondary">Nessun voto</Badge>
+                  <Badge bg="secondary">No scores</Badge>
                 )}
               </h5>
             </Col>
             <Col md={6}>
               <h5>
-                📋 Assignment Valutati: {' '}
+                📋 Evaluated Assignments: {' '}
                 <Badge bg="success">{closedAssignments.length}</Badge>
               </h5>
             </Col>
@@ -148,32 +148,29 @@ function StudentAssignment({ studentId, refreshTrigger }) {
 
           {closedAssignments.length > 0 && (
             <div className="mt-3">
-              <h6>📈 Dettaglio Voti:</h6>
+              <h6>📈 Score Details:</h6>
               <Table responsive size="sm">
                 <thead>
                   <tr>
                     <th>ID</th>
-                    <th>Domanda</th>
-                    <th>Gruppo</th>
-                    <th>Voto</th>
-                    <th>Data Valutazione</th>
+                    <th>Question</th>
+                    <th>Group</th>
+                    <th>Score</th>
+                    <th>Evaluation Date</th>
                   </tr>
                 </thead>
                 <tbody>
                   {closedAssignments.map(assignment => (
                     <tr key={assignment.id}>
                       <td><strong>#{assignment.id}</strong></td>
-                      <td>
-                        <div style={{ maxWidth: '200px' }}>
-                          {assignment.question.length > 50 
-                            ? `${assignment.question.substring(0, 50)}...`
-                            : assignment.question
-                          }
+                      <td style={{ textAlign: 'center' }}>
+                        <div style={{ maxWidth: '200px', margin: '0 auto' }}>
+                          {assignment.question}
                         </div>
                       </td>
                       <td>
-                        <Badge bg="outline-primary">
-                          {assignment.group_size} studenti
+                        <Badge bg="light" text="primary" className="border border-primary">
+                          {assignment.group_size} students
                         </Badge>
                       </td>
                       <td>
@@ -186,7 +183,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                       </td>
                       <td>
                         <small>
-                          {new Date(assignment.evaluated_at).toLocaleDateString('it-IT')}
+                          {new Date(assignment.evaluated_at).toLocaleDateString('en-US')}
                         </small>
                       </td>
                     </tr>
@@ -200,12 +197,12 @@ function StudentAssignment({ studentId, refreshTrigger }) {
       
       <Card>
         <Card.Header>
-          <h4>📝 Assignment Aperti</h4>
+          <h4>📝 Open Assignments</h4>
         </Card.Header>
         <Card.Body>
       {assignments.length === 0 ? (
         <Alert variant="info">
-          🎉 Non hai assignment aperti al momento!
+          🎉 You have no open assignments at the moment!
         </Alert>
       ) : (
         <Table striped bordered hover responsive>
@@ -214,9 +211,9 @@ function StudentAssignment({ studentId, refreshTrigger }) {
               <th>ID</th>
                   <th>Question</th>
                   <th>Answer</th>
-                  <th>Gruppo</th>
-                  <th>Creato</th>
-                  <th>Azioni</th>
+                  <th>Group</th>
+                  <th>Created</th>
+                  <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -224,8 +221,8 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                   <Fragment key={assignment.id}>
                     <tr>
                       <td><strong>#{assignment.id}</strong></td>
-                      <td>
-                        <div style={{ maxWidth: '200px' }}>
+                       <td style={{ textAlign: 'center' }}>
+                        <div style={{ maxWidth: '200px', margin: '0 auto' }}>
                           {assignment.question.length > 50 
                             ? `${assignment.question.substring(0, 50)}...`
                             : assignment.question
@@ -234,18 +231,18 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                       </td>
                       <td>
                         {assignment.answer ? (
-                          <Badge bg="success">✅ Risposto</Badge>
+                          <Badge bg="success">✅ Answered</Badge>
                         ) : (
-                          <Badge bg="warning">⏳ Da rispondere</Badge>
+                          <Badge bg="warning">⏳ To answer</Badge>
                         )}
                       </td>
                       <td>
-                        <Badge bg="outline-primary">
-                          {assignment.students ? assignment.students.length : 0} studenti
+                        <Badge bg="light" text="primary" className="border border-primary">
+                          {assignment.students ? assignment.students.length : 0} students
                         </Badge>
                       </td>
                       <td>
-                        <small>{new Date(assignment.created_at).toLocaleDateString('it-IT')}</small>
+                        <small>{new Date(assignment.created_at).toLocaleDateString('en-US')}</small>
                       </td>
                       <td>
                         <Button 
@@ -253,22 +250,22 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                           size="sm"
                           onClick={handleAnswer(assignment.id)}
                         >
-                          {assignment.answer ? "✏️ Modifica" : "✍️ Rispondi"}
+                          {assignment.answer ? "✏️ Edit" : "✍️ Answer"}
                         </Button>
                       </td>
                     </tr>
 
-              {/*riga espandibile*/} 
+              {/*expandable row*/} 
               {expandedAssignment === assignment.id && (
                 <tr>
                   <td colSpan="6" className="bg-light">
                     <div className="p-3">
-                      <h5>Rispondi all'Assignment</h5>
+                      <h5>Answer the Assignment</h5>
                       <Form.Group className="mb-3">
                           <Form.Control
                             as="textarea"
                             rows={4}
-                            placeholder="Inserisci la tua risposta qui..."
+                            placeholder="Write your answer here..."
                             value={answers[assignment.id] || ''}
                             onChange={(e) => handleAnswerChange(assignment.id, e.target.value)}
                           />
@@ -279,13 +276,13 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                             onClick={() => handleSubmitAnswer(assignment.id)}
                             disabled={!answers[assignment.id] || answers[assignment.id].trim() === ''}
                           >
-                            🚀 Invia Risposta
+                            🚀 Submit Answer
                           </Button>
                           <Button 
                             variant="outline-secondary" 
                             onClick={() => setExpandedAssignment(null)}
                           >
-                            Annulla
+                            Cancel
                           </Button>
                         </div>
                     </div>
