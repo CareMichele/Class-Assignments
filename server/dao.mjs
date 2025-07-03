@@ -35,12 +35,11 @@ export const getUserById = (id) => {
 export const getAssignmentForStudent = (studentId) => {
   return new Promise((resolve, reject) =>{
     const sql = `
-      SELECT a.*, g.id as group_id
+      SELECT a.*, g.id as group_id, (SELECT COUNT(*) FROM group_students gs WHERE gs.group_id = g.id) as group_size
       FROM assignment a
       JOIN groups g ON a.id = g.assignment_id
       JOIN group_students gs ON g.id = gs.group_id
-      WHERE gs.student_id = ? 
-        AND a.status = 'open'
+      WHERE gs.student_id = ? AND a.status = 'open'
     `;
     db.all(sql, [studentId], (err, assignments) => {
       if (err) {

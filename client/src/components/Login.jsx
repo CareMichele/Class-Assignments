@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Form, Button, Card, Alert } from 'react-bootstrap';
+import { Form, Button, Card, Alert, InputGroup } from 'react-bootstrap';
+
 
 function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -13,7 +15,7 @@ function Login({ onLoginSuccess }) {
     setLoading(true);
 
     try{
-        const res = await fetch('http://localhost:3001/api/login', {
+        const res = await fetch('http://localhost:3001/api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -44,23 +46,29 @@ function Login({ onLoginSuccess }) {
 
     <Card style={{ width: '400px' }}>
       <Card.Body>
-        <Card.Title className="text-center mb-4">Login</Card.Title>
+        <Card.Title className="text-center mb-4">Sign in to your account</Card.Title>
 
         {error && <Alert variant="danger" className='mb-3'>{error}</Alert>}
 
-        <Form onSubmit={handleSubmit}>
+        <Form onSubmit={handleSubmit} className='text-start'>
           <Form.Group className="mb-3">
-            <Form.Label>Email</Form.Label>
+            <Form.Label className='fw-bold'>Email</Form.Label>
             <Form.Control type="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading}/>
           </Form.Group>
           
           <Form.Group className="mb-3">
-            <Form.Label>Password</Form.Label>
-            <Form.Control type="password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={loading}/>
+            <Form.Label className='fw-bold'>Password</Form.Label>
+            <InputGroup>
+                <Form.Control type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required disabled={loading}/>
+                <Button variant='outline-secondary' onClick={() => setShowPassword(!showPassword)}>
+                 {showPassword ? '🙈' : '👁️'}
+                </Button>
+            </InputGroup>
+            
           </Form.Group>
           
           <Button variant="primary" type="submit" className="w-100" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? 'Logging in...' : 'Sign In'}
           </Button>
         </Form>
       </Card.Body>

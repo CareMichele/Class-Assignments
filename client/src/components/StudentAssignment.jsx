@@ -19,7 +19,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
   const fetchStudentAssignments = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:3001/api/assignments/student`, {
+      const response = await fetch(`http://localhost:3001/api/students/${studentId}/assignments`, {
         credentials: 'include'
       });
 
@@ -86,7 +86,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
     }
     try{
       const response = await fetch(`http://localhost:3001/api/assignments/${assignmentId}/answer`, {
-        method: 'POST',
+        method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -223,10 +223,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                       <td><strong>#{assignment.id}</strong></td>
                        <td style={{ textAlign: 'center' }}>
                         <div style={{ maxWidth: '200px', margin: '0 auto' }}>
-                          {assignment.question.length > 50 
-                            ? `${assignment.question.substring(0, 50)}...`
-                            : assignment.question
-                          }
+                          {assignment.question}
                         </div>
                       </td>
                       <td>
@@ -238,7 +235,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                       </td>
                       <td>
                         <Badge bg="light" text="primary" className="border border-primary">
-                          {assignment.students ? assignment.students.length : 0} students
+                          {assignment.group_size || 0} students
                         </Badge>
                       </td>
                       <td>

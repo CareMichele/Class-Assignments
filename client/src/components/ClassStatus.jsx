@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Table, Alert, Button, Form } from 'react-bootstrap';
+import { Table, Alert, Button, Form, Card } from 'react-bootstrap';
 
 function ClassStatus({ teacherId, refreshTrigger }) {
   const [students, setStudents] = useState([]);
@@ -42,9 +42,17 @@ function ClassStatus({ teacherId, refreshTrigger }) {
       case 'name':
         return a.name.localeCompare(b.name);
       case 'total':
-        return (b.open_assignments + b.closed_assignments) - (a.open_assignments + a.closed_assignments);
+        let tot = (b.open_assignments + b.closed_assignments) - (a.open_assignments + a.closed_assignments);
+        if (tot === 0 ){
+          return a.name.localeCompare(b.name); // If total is the same, sort by name
+        }
+        return tot;
       case 'average':
-        return (b.average_score || 0) - (a.average_score || 0);
+        let avg = (b.average_score || 0) - (a.average_score || 0);
+        if (avg === 0 ){
+          return a.name.localeCompare(b.name); // If average is the same, sort by name
+        }
+        return avg;
       default:
         return 0;
     }
@@ -64,8 +72,11 @@ function ClassStatus({ teacherId, refreshTrigger }) {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h4>📊 Status of the class</h4>
+      <Card>
+        <Card.Header>
+          <h4>📊 Status of the class</h4>
+        </Card.Header>
+        <Card.Body className="d-flex justify-content-center align-items-center">
         <div className="d-flex gap-2">
           <Button 
             variant={sortBy === 'name' ? 'primary' : 'outline-primary'}
@@ -89,7 +100,8 @@ function ClassStatus({ teacherId, refreshTrigger }) {
             ⭐ Average Marks
           </Button>
         </div>
-      </div>
+        </Card.Body>
+      </Card>
 
       {students.length === 0 ? (
         <Alert variant="info">

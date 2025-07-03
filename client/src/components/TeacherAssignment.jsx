@@ -56,8 +56,8 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
       return;
     }
     try{
-        const response = await fetch(`http://localhost:3001/api/assignments/${selectedAssignment.id}/evaluate`, {
-            method: 'POST',
+        const response = await fetch(`http://localhost:3001/api/assignments/${selectedAssignment.id}/evaluation`, {
+            method: 'PUT',
             headers: {
             'Content-Type': 'application/json',
             },
@@ -119,10 +119,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                   <tr key={assignment.id}>
                     <td>{assignment.id}</td>
                     <td><div style={{maxWidth: '200px'}}>
-                        {assignment.question.length > 50 
-                            ? `${assignment.question.substring(0, 50)}...`
-                            : assignment.question
-                        }
+                        {assignment.question}
                         </div>
                     </td>
                     <td>

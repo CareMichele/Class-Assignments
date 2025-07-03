@@ -10,7 +10,7 @@ function Dashboard({ user, onLogout }) {
 
   const handleLogout = async () => {
     try {
-      await fetch('http://localhost:3001/api/logout', {
+      await fetch('http://localhost:3001/api/auth/logout', {
         method: 'POST',
         credentials: 'include'
       });
@@ -33,14 +33,19 @@ function Dashboard({ user, onLogout }) {
   return (
     <div className="container mt-4">
       <Card>
-        <Card.Header className="d-flex justify-content-between align-items-center">
-          <div>
-            <h2>Welcome {user.name} {user.surname}!</h2>
-            <Badge bg={user.role === 'teacher' ? 'primary' : 'success'}>
-              {user.role}
-            </Badge>
+        <Card.Header className="position-relative text-center">
+          <div className="w-100">
+            <h2 className="mb-0">
+              👋 <strong>Welcome {user.name} {user.surname}</strong>
+              <span className="text-muted ms-2">
+                | {user.role === 'teacher' ? '👨‍🏫 Teacher Dashboard' : '👨‍🎓 Student Dashboard'}
+              </span>
+            </h2>
           </div>
-          <Button variant="outline-danger" onClick={handleLogout}>
+          <Button
+            variant="outline-danger"
+            onClick={handleLogout}
+            className="position-absolute end-0 top-50 translate-middle-y me-3">
             Logout
           </Button>
         </Card.Header>
@@ -48,7 +53,6 @@ function Dashboard({ user, onLogout }) {
         <Card.Body>
           {user.role === 'teacher' ? (
             <div>
-              <h4>👨‍🏫 Teacher Dashboard</h4>
               <CreateAssignment teacherId={user.id} onAssignmentCreated = {handleAssignmentCreated}/>
               <div className="mt-4">
                <TeacherAssignment teacherId={user.id} refreshTrigger={refreshTrigger} onAssignmentEvaluated = {handleAssignmentEvaluated} ></TeacherAssignment>
@@ -59,7 +63,6 @@ function Dashboard({ user, onLogout }) {
             </div>
           ) : (
             <div>
-              <h4>👨‍🎓 Student Dashboard</h4>
               <StudentAssignment studentId={user.id} refreshTrigger={refreshTrigger}/>
             </div>
           )}

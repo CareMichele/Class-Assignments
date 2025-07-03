@@ -8,9 +8,9 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [showModal, setShowModal] = useState(false); // 👈 Stato per il modal
+  const [showModal, setShowModal] = useState(false);
 
-  // Carica tutti gli studenti disponibili
+  // Load all available students
   useEffect(() => {
     fetchAllStudents();
   }, []);
@@ -167,7 +167,7 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
           <Form onSubmit={handleSubmit}>
             {/* Question field */}
             <Form.Group className="mb-3">
-              <Form.Label>Question of Assignment *</Form.Label>
+              <Form.Label className="text-start d-block fw-bold">Question of Assignment</Form.Label>
               <Form.Control
                 as="textarea"
                 rows={3}
@@ -181,7 +181,7 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
 
             {/* Selected group */}
             <Form.Group className="mb-3">
-              <Form.Label>Selected Group</Form.Label>
+              <Form.Label className="text-start d-block fw-bold">Selected Group</Form.Label>
               <div className="d-flex align-items-center gap-3">
                 <Button 
                   variant="outline-primary" 
