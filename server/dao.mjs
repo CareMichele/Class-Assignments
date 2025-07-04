@@ -4,7 +4,7 @@ const db = new sqlite.Database('db/db.sqlite', (err) => {
   if (err) throw err;
 });
 
-// Funzione per trovare un utente tramite email (per il login)
+// Function to find a user via email (for login)
 export const getUserByEmail = (email) => {
   return new Promise((resolve, reject) => {
     const sql = 'SELECT * FROM user WHERE email = ?';
@@ -12,13 +12,13 @@ export const getUserByEmail = (email) => {
       if (err) {
         reject(err);
       } else {
-        resolve(user); // ritorna undefined se non trova l'utente
+        resolve(user); 
       }
     });
   });
 };
 
-// Funzione per trovare un utente tramite ID (per deserializzare la sessione)
+// Function to find a user via ID (to deserialise the session)
 export const getUserById = (id) => {
   return new Promise((resolve, reject) => {
     const sql = 'SELECT * FROM user WHERE id = ?';
@@ -45,7 +45,7 @@ export const getAssignmentForStudent = (studentId) => {
       if (err) {
         reject(err);
       } else {
-        resolve(assignments); // ritorna un array di assignments
+        resolve(assignments); //array of assignments returned
       }
     });
   });
@@ -75,23 +75,24 @@ export const getAllStudents = () => {
       if (err) {
         reject(err);
       } else {
-        resolve(students); // ritorna un array di studenti
+        resolve(students); //array of students returned
       }
     });
   });
 }
-// Controlla se un gruppo di studenti viola il vincolo delle 2 collaborazioni
+
+// Checks whether a group of students violates the 2 co-operation constraint
 export const checkGroupConstraints = async (teacherId, studentIds) => {
   return new Promise((resolve, reject) => {
     const violations = [];
     let checksCompleted = 0;
-    const totalChecks = studentIds.length * (studentIds.length - 1) / 2; // Numero di coppie
+    const totalChecks = studentIds.length * (studentIds.length - 1) / 2; // number of pairs
 
     if (totalChecks === 0) {
       return resolve(violations);
     }
 
-    // Controlla ogni coppia di studenti
+    // check all pairs of students
     for (let i = 0; i < studentIds.length; i++) {
       for (let j = i + 1; j < studentIds.length; j++) {
         const student1 = studentIds[i];
@@ -142,7 +143,7 @@ export const checkGroupConstraints = async (teacherId, studentIds) => {
 
 export const addAssignment = (question, studentIds, teacherId, status) => {
   return new Promise((resolve, reject) => {
-    //Prima crea l'assignment
+    //create assignment
     const sqlAssignment = `
       INSERT INTO assignment (question, answer, score, status, created_at, evaluated_at, teacher_id)
       VALUES (?, NULL, NULL, ?, datetime('now'), NULL, ?)
@@ -153,9 +154,9 @@ export const addAssignment = (question, studentIds, teacherId, status) => {
         return reject(err);
       }
 
-      const assignmentId = this.lastID; // 👈 ID dell'assignment appena creato
+      const assignmentId = this.lastID; //id of assignment just created
 
-      //crea il gruppo
+      //create the group
       const sqlGroup = `INSERT INTO groups (assignment_id) VALUES (?)`;
       
       db.run(sqlGroup, [assignmentId], function(err) {
@@ -163,9 +164,9 @@ export const addAssignment = (question, studentIds, teacherId, status) => {
           return reject(err);
         }
 
-        const groupId = this.lastID; // 👈 ID del gruppo appena creato
+        const groupId = this.lastID; //id of group just created
 
-        //aggiungi gli studenti uno per uno
+        //add students one by one
         addStudentsToGroup(groupId, studentIds)
           .then(() => {
             resolve({
@@ -183,7 +184,7 @@ export const addAssignment = (question, studentIds, teacherId, status) => {
   });
 };
 
-// 👈 Funzione per aggiungere studenti al gruppo
+// function to add students to a group
 const addStudentsToGroup = (groupId, studentIds) => {
   return new Promise((resolve, reject) => {
     let studentsAdded = 0;
@@ -198,7 +199,7 @@ const addStudentsToGroup = (groupId, studentIds) => {
         
         studentsAdded++;
         
-        // 👈 Se ho aggiunto tutti gli studenti, finito!
+        //if all students are added, resolve the promise
         if (studentsAdded === studentIds.length) {
           resolve();
         }
@@ -218,7 +219,7 @@ export const getAssignmentsByTeacherId = (teacherId) => {
       if (err) {
         reject(err);
       } else {
-        resolve(assignments); // ritorna un array di assignments
+        resolve(assignments); // array of assignments returned
       }
     });
   });
@@ -243,7 +244,7 @@ export const updateAssignmentScore = (assignmentId, score) => {
 
 export const getClassStatusAllStudents = () => {
   return new Promise((resolve, reject) => {
-    // Prima query: prendi tutti gli studenti
+    //take all students
     const sql = `
       SELECT id, name, surname, email 
       FROM user 
@@ -257,12 +258,12 @@ export const getClassStatusAllStudents = () => {
         return;
       }
 
-      // Per ogni studente, calcola i suoi dati
+      // for each student
       const results = [];
       let completed = 0;
 
       students.forEach(student => {
-        // Query semplice per contare assignment open/closed di questo studente
+        // count open, closed and total assignments
         const sqlStats = `
           SELECT 
             COUNT(CASE WHEN a.status = 'open' THEN 1 END) as open_assignments,
@@ -280,7 +281,7 @@ export const getClassStatusAllStudents = () => {
             return;
           }
 
-          // Query per calcolare la media
+          // calculate average score
           const sqlAverage = `
             SELECT 
               a.score,
@@ -297,7 +298,7 @@ export const getClassStatusAllStudents = () => {
               return;
             }
 
-            // Calcola la media pesata 
+            // calculate the weighted average score
             let totalWeightedScore = 0;
             let totalWeight = 0;
 
@@ -311,7 +312,7 @@ export const getClassStatusAllStudents = () => {
               ? Math.round((totalWeightedScore / totalWeight) * 100) / 100 
               : null;
 
-            // Aggiungi il risultato
+            // add the result
             results.push({
               id: student.id,
               name: student.name,
@@ -331,7 +332,7 @@ export const getClassStatusAllStudents = () => {
         });
       });
 
-      // Se non ci sono studenti
+      // if no students, resolve with empty array
       if (students.length === 0) {
         resolve([]);
       }
@@ -358,7 +359,7 @@ export const getStudentScores = (studentId) => {
         return;
       }
 
-      // Calcola la media pesata
+      // calculate the weighted average score
       let totalWeightedScore = 0;
       let totalWeight = 0;
 

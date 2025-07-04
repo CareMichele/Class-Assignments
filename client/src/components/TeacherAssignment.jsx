@@ -231,9 +231,18 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                   max="30"
                   step="1"
                   value={score}
-                  onChange={(e) => setScore(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    // Allow empty string for clearing, but validate on submit
+                    if (value === '' || (parseInt(value) >= 0 && parseInt(value) <= 30)) {
+                      setScore(value);
+                    }
+                  }}
                   placeholder="Enter a score from 0 to 30"
                 />
+                <Form.Text className="text-muted">
+                  Enter a whole number between 0 and 30
+                </Form.Text>
               </Form.Group>
             </div>
           )}

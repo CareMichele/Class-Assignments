@@ -81,8 +81,8 @@ function StudentAssignment({ studentId, refreshTrigger }) {
   const handleSubmitAnswer = async (assignmentId) => {
     const answer = answers[assignmentId];
     if (!answer || answer.trim() === '') {
-      //setError('La risposta non può essere vuota');
-      return; // Non inviare risposte vuote
+      setError('Answer cannot be empty');
+      return;
     }
     try{
       const response = await fetch(`http://localhost:3001/api/assignments/${assignmentId}/answer`, {
@@ -148,7 +148,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
 
           {closedAssignments.length > 0 && (
             <div className="mt-3">
-              <h6>📈 Score Details:</h6>
+              <h6 className='text-start d-block fw-bold'>Score Details:</h6>
               <Table responsive size="sm">
                 <thead>
                   <tr>
