@@ -56,12 +56,14 @@ export const addAnswerToAssignment = (assignmentId, studentId, answer) => {
     const sql = `
       UPDATE assignment
       SET answer = ?
-      WHERE id = ? 
+      WHERE id = ? and status = 'open'
     `;
     db.run(sql, [answer, assignmentId], function(err) {
       if (err) {
         reject(err);
-      } else {
+      } else if (this.changes === 0) {
+        reject(new Error('Assignment not found or already closed'));
+      }else{
         resolve({ assignmentId, studentId, answer }); // return the inserted object
       }
     });

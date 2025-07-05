@@ -145,7 +145,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                     </td>
                     <td>
                         {assignment.score !== null ? (
-                        <Badge bg="success" style={{ fontSize: '1em' }}>
+                        <Badge bg={assignment.score >=18 ? 'success':'danger'} style={{ fontSize: '1em' }}>
                           {assignment.score}/30
                         </Badge>
                       ) : (

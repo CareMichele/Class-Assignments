@@ -37,7 +37,7 @@ router.put('/:assignmentId/answer', isLoggedIn, async (req, res) => {
     return res.status(403).json({ message: 'Only students can submit answers' });
   }
 
-  if (!answer) {
+  if (!answer || answer.trim() === '') {
     return res.status(400).json({ message: 'Answer is required' });
   }
 
@@ -46,6 +46,10 @@ router.put('/:assignmentId/answer', isLoggedIn, async (req, res) => {
     res.json({ message: 'Answer submitted successfully', assignmentId, result });
   } catch (err) {
     console.error(err);
+
+    if (err.message.includes('Assignment not found or already closed')) {
+      return res.status(409).json({ message: 'This assignment has been closed and no longer accepts answers' });
+    }
     res.status(500).json({ message: 'Internal server error' });
   }
 });

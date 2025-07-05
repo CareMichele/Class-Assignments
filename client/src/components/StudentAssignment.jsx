@@ -93,8 +93,9 @@ function StudentAssignment({ studentId, refreshTrigger }) {
         credentials: 'include',
         body: JSON.stringify({ answer }),
       });
-      setExpandedAssignment(null); // Close form after submission
+      //setExpandedAssignment(null); // Close form after submission
       if (response.ok) {
+        setExpandedAssignment(null); // Close form after submission
         const data = await response.json();
         /*
         Copy all old answers (...prevAnswers)
@@ -105,14 +106,20 @@ function StudentAssignment({ studentId, refreshTrigger }) {
           [assignmentId]: '' // Reset answer after submission
         }));
         fetchStudentAssignments(); // Reload assignments to show updated state
+        fetchStudentScore(); // Refresh scores
       } else {
         const errorData = await response.json();
-        setError(errorData.message || 'Error during answer submission');
-      }
 
+        if(response.status === 409) {
+          setError('⚠️ This assignment has been closed and no longer accepts answers');
+          fetchStudentAssignments(); // Reload assignments to show updated state
+        }else{
+            setError(errorData.message || 'Error during answer submission');
+        }
+      }
     }catch (err){
       console.error('Error during answer submission:', err);
-      setError('Error during answer submission');
+      setError('Connection error. Please try again.');
     }
   };
 
