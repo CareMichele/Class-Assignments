@@ -216,16 +216,48 @@ export const getAssignmentsByTeacherId = (teacherId) => {
       SELECT a.*
       FROM assignment a
       WHERE a.teacher_id = ?
+      ORDER BY a.id ASC
     `;
-    db.all(sql, [teacherId], (err, assignments) => {
+    db.all(sql, [teacherId], async (err, assignments) => {
       if (err) {
         reject(err);
-      } else {
-        resolve(assignments); // array of assignments returned
+        return;
       }
+
+      const assignmentsWithStudents = await Promise.all(
+        assignments.map(async (assignment) => {
+          const students = await getStudentsByAssignmentId(assignment.id);
+          return {
+            ...assignment,
+            students: students
+          };
+      })
+    );
+      resolve(assignmentsWithStudents); // array of assignments with students returned
     });
   });
 }
+
+export const getStudentsByAssignmentId = (assignmentId) => {
+  return new Promise((resolve, reject) => {
+    const sql = `
+      SELECT u.id, u.name, u.surname, u.email
+      FROM user u
+      JOIN group_students gs ON u.id = gs.student_id
+      JOIN groups g ON gs.group_id = g.id
+      WHERE g.assignment_id = ?
+      ORDER BY u.name, u.surname
+    `;
+    
+    db.all(sql, [assignmentId], (err, students) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(students);
+      }
+    });
+  });
+};
 
 export const updateAssignmentScore = (assignmentId, score) => {
   return new Promise((resolve, reject) => {

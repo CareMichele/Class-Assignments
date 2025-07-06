@@ -116,6 +116,12 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
   // Handle closing modal
   const handleCloseModal = () => {
     setShowModal(false);
+    
+    // Reset selected students if there was a validation error
+    if (error && error.includes('collaborated')) {
+      setSelectedStudents([]);
+    }
+    
     setError('');
   };
 
@@ -275,37 +281,6 @@ function CreateAssignment({ teacherId, onAssignmentCreated }) {
                   </Col>
                 ))}
               </Row>
-            </div>
-          )}
-
-          {/* Preview of selected students */}
-          {selectedStudents.length > 0 && (
-            <div className="mt-3 p-2 bg-light rounded">
-              <h6>Selected Students:</h6>
-              <div>
-                {selectedStudents.map(studentId => {
-                  const student = allStudents.find(s => s.id === studentId);
-                  return (
-                    <Badge 
-                      key={studentId} 
-                      bg="success" 
-                      className="me-2 mb-1"
-                      style={{ fontSize: '0.9em' }}
-                    >
-                      {student?.name} {student?.surname}
-                      <Button
-                        variant="link"
-                        size="sm"
-                        className="text-white p-0 ms-1"
-                        onClick={() => handleStudentToggle(studentId)}
-                        style={{ textDecoration: 'none' }}
-                      >
-                        ✕
-                      </Button>
-                    </Badge>
-                  );
-                })}
-              </div>
             </div>
           )}
         </Modal.Body>

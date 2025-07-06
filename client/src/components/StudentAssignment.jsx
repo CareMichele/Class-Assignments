@@ -251,7 +251,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                         </Badge>
                       </td>
                       <td>
-                        <small>{new Date(assignment.created_at).toLocaleDateString('')}</small>
+                        <small>{new Date(assignment.created_at).toLocaleDateString('it-IT')}</small>
                       </td>
                       <td>
                         <Button 

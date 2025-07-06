@@ -50,6 +50,8 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
     setScore('');
     setError('');
     setWarning('');
+
+    fetchTeacherAssignments();
   };
 
   const submitEvaluation = async () => {
@@ -144,6 +146,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                   <th>ID</th>
                   <th>Question</th>
                   <th>Answer</th>
+                  <th>Group Members</th>
                   <th>Created_at</th>
                   <th>Evaluated_at</th>
                   <th>Status</th>
@@ -169,6 +172,19 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                       ) : (
                         <Badge bg="warning">⏳ Waiting</Badge>
                       )}
+                    </td>
+                    <td>
+                        {assignment.students && assignment.students.length > 0 ? (
+                          <div>
+                            {assignment.students.map(student => (
+                              <Badge key={student.id} bg="primary" className="me-1">
+                                {student.name} {student.surname}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-muted">No group members</span>
+                        )}
                     </td>
                     <td>{new Date(assignment.created_at).toLocaleDateString()}</td>
                     <td>{assignment.evaluated_at ? new Date(assignment.evaluated_at).toLocaleDateString() : 'N/A'}</td>
