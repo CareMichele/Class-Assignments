@@ -1,6 +1,6 @@
 import express from 'express';
 import { isLoggedIn } from '../middleware/auth.mjs';
-import { addAssignment, addAnswerToAssignment, updateAssignmentScore } from '../dao.mjs';
+import { addAssignment, addAnswerToAssignment, updateAssignmentScore, getAssignmentById } from '../dao.mjs';
 
 const router = express.Router();
 
@@ -74,6 +74,39 @@ router.put('/:assignmentId/evaluation', isLoggedIn, async (req, res) => {
     res.json({ message: 'Score assigned successfully', assignmentId, score });
   } catch (err) {
     console.error('Error during score assignment:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+router.post('/:assignmentId/check-answer', isLoggedIn, async (req, res) => {
+  const { assignmentId } = req.params;
+  const { answer } = req.body;
+
+  if (req.user.role !== 'teacher') {
+    return res.status(403).json({ message: 'Only teachers can check answers' });
+  }
+
+  try{
+    const assignment = await getAssignmentById(assignmentId);
+    if (!assignment) {
+      return res.status(404).json({ message: 'Assignment not found' });
+    }
+
+    if(assignment.teacher_id !== req.user.id) {
+      return res.status(403).json({ message: 'You can only check answers for your own assignments' });
+    }
+
+    const isSame = (assignment.answer || '').trim().toLowerCase() === (answer || '').trim().toLowerCase();
+
+
+    res.json({ 
+      message: isSame ? 'Answer unchanged' : 'Answer has been modified', 
+      isSame: isSame, 
+      currentAnswer: assignment.answer 
+    });
+  }
+  catch (err) {
+    console.error('Error checking answer:', err);
     res.status(500).json({ message: 'Server error' });
   }
 });

@@ -4,8 +4,20 @@
 
 ## React Client Application Routes
 
-- Route `/`: Login page - authentication for teachers and students
+- Route `/`: Redirects to login page or dashboard based on authentication status  
+- Route `/login`: Login page - authentication for teachers and students
 - Route `/dashboard`: Main dashboard that shows different views based on user role (teacher or student)
+
+
+## Main React Components
+
+- `Login` (in `Login.jsx`): Authentication component that handles user login for both teachers and students with form validation
+- `Dashboard` (in `Dashboard.jsx`): Main container that renders different views based on user role and manages the refresh trigger for synchronization
+- `CreateAssignment` (in `CreateAssignment.jsx`): Form component for teachers to create new assignments with group validation and student selection modal
+- `TeacherAssignment` (in `TeacherAssignment.jsx`): Table component showing teacher's assignments with evaluation functionality and modal for scoring
+- `StudentAssignment` (in `StudentAssignment.jsx`): Component for students to view assignments with dual sections - a scores/stats overview showing completed assignments with individual scores and overall average, and an expandable interface for answering open assignments
+- `ClassStatus` (in `ClassStatus.jsx`): Table component showing class-wide statistics for teachers with sorting functionality
+
 
 ## API Server
 
@@ -18,33 +30,40 @@
 - GET `/api/auth`
   - request parameters: none (authentication check)
   - response body: `{ id, name, surname, email, role }`
+
 - GET `/api/students`
   - request parameters: none
   - response body: array of all students
 - GET `/api/students/:studentId/assignments`
-  - request parameters: studentId in URL (student ID from session)
+  - request parameters: studentId in URL
   - response body: array of open assignments for the logged-in student
+- GET `/api/students/:studentId/scores`
+  - request parameters: studentId in URL
+  - response body: `{ assignments: array, averageScore: number }`
+
+- POST `/api/assignments`
+  - request body: `{ question: string, studentIds: number[], teacherId: number, status: string }`
+  - response body: `{ message: string, assignment: object }`
 - PUT `/api/assignments/:assignmentId/answer`
   - request parameters: assignmentId in URL
   - request body: `{ answer: string }`
   - response body: success message
-- POST `/api/teachers/:teacherId/validate-group`
-  - request parameters: teacherId in URL
-  - request body: `{ studentIds: number[] }`
-  - response body: `{ valid: boolean, message?: string }`
-- POST `/api/assignments`
-  - request body: `{ question: string, studentIds: number[], teacherId: number, status: string }`
-  - response body: `{ message: string, assignment: object }`
-- GET `/api/teachers/:teacherId/assignments`
-  - request parameters: teacherId in URL
-  - response body: array of assignments created by the teacher
 - PUT `/api/assignments/:assignmentId/evaluation`
   - request parameters: assignmentId in URL
   - request body: `{ score: number }`
   - response body: success message
-- GET `/api/students/:studentId/scores`
-  - request parameters: studentId in URL
-  - response body: `{ assignments: array, averageScore: number }`
+- POST `/api/assignments/:assignmentId/check-answer`
+  - request parameters: assignmentId in URL
+  - request body: `{ answer: string }`
+  - response body: `{ message: string, isSame: boolean, currentAnswer: string }`
+
+- GET `/api/teachers/:teacherId/assignments`
+  - request parameters: teacherId in URL
+  - response body: array of assignments created by the teacher
+- POST `/api/teachers/:teacherId/validate-group`
+  - request parameters: teacherId in URL
+  - request body: `{ studentIds: number[] }`
+  - response body: `{ valid: boolean, message: string }`
 - GET `/api/teachers/:teacherId/class-status`
   - request parameters: teacherId in URL
   - response body: array of students with assignment statistics
@@ -83,16 +102,6 @@
 - FOREIGN KEY (student_id) REFERENCES user(id) ON DELETE CASCADE
 
 
-## Main React Components
-
-- `Login` (in `Login.jsx`): Authentication component that handles user login for both teachers and students with form validation
-- `Dashboard` (in `Dashboard.jsx`): Main container that renders different views based on user role and manages the refresh trigger for real-time synchronization
-- `CreateAssignment` (in `CreateAssignment.jsx`): Form component for teachers to create new assignments with group validation and student selection modal
-- `TeacherAssignment` (in `TeacherAssignment.jsx`): Table component showing teacher's assignments with evaluation functionality and modal for scoring
-- `StudentAssignment` (in `StudentAssignment.jsx`): Component for students to view assignments with dual sections - a scores/stats overview showing completed assignments with individual scores and overall average, and an expandable interface for answering open assignments
-- `ClassStatus` (in `ClassStatus.jsx`): Table component showing class-wide statistics for teachers with sorting functionality
-
-
 ## Screenshots
 
 ### Assignment Creation
@@ -104,10 +113,10 @@
 ## Users Credentials
 
 ### Teachers
-- **Mario Rossi** - Email: `mario.rossi@school.edu` | Password: `teacher`
-- **Anna Verdi** - Email: `anna.verdi@school.edu` | Password: `teacher`
+- **Mario Rossi** - Email: `mario.rossi@teacher.edu` | Password: `teacher`
+- **Anna Verdi** - Email: `anna.verdi@teacher.edu` | Password: `teacher`
 
-### Students (21 total students available)
+### Students
 - **Luca Bianchi** - Email: `luca.bianchi@student.edu` | Password: `student`
 - **Sofia Neri** - Email: `sofia.neri@student.edu` | Password: `student`
 - **Marco Gialli** - Email: `marco.gialli@student.edu` | Password: `student`

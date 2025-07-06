@@ -123,7 +123,7 @@ export const checkGroupConstraints = async (teacherId, studentIds) => {
             const sql2 = `SELECT name, surname FROM user WHERE id IN (?, ?)`;
             db.all(sql2, [student1, student2], (err2, students) => {
               if (!err2 && students.length === 2) {
-                violations.push(`${students[0].name} ${students[0].surname} & ${students[1].name} ${students[1].surname}`);
+                violations.push(`${students[0].name} ${students[0].surname} and ${students[1].name} ${students[1].surname}`);
               }
               
               checksCompleted++;
@@ -244,7 +244,7 @@ export const updateAssignmentScore = (assignmentId, score) => {
   });
 }
 
-export const getClassStatusAllStudents = () => {
+export const getClassStatusAllStudents = (teacherId) => {
   return new Promise((resolve, reject) => {
     //take all students
     const sql = `
@@ -274,10 +274,10 @@ export const getClassStatusAllStudents = () => {
           FROM assignment a
           JOIN groups g ON a.id = g.assignment_id
           JOIN group_students gs ON g.id = gs.group_id
-          WHERE gs.student_id = ?
+          WHERE gs.student_id = ? AND a.teacher_id = ?
         `;
 
-        db.get(sqlStats, [student.id], (err, stats) => {
+        db.get(sqlStats, [student.id, teacherId], (err, stats) => {
           if (err) {
             reject(err);
             return;
@@ -291,10 +291,10 @@ export const getClassStatusAllStudents = () => {
             FROM assignment a
             JOIN groups g ON a.id = g.assignment_id
             JOIN group_students gs ON g.id = gs.group_id
-            WHERE gs.student_id = ? AND a.status = 'closed' AND a.score IS NOT NULL
+            WHERE gs.student_id = ? AND a.status = 'closed' AND a.score IS NOT NULL AND a.teacher_id = ?
           `;
 
-          db.all(sqlAverage, [student.id], (err, scores) => {
+          db.all(sqlAverage, [student.id, teacherId], (err, scores) => {
             if (err) {
               reject(err);
               return;
@@ -346,13 +346,13 @@ export const getStudentScores = (studentId) => {
   return new Promise((resolve, reject) => {
     const sql = `
       SELECT 
-        a.id, a.question, a.score, a.evaluated_at,
+        a.id, a.question, a.answer, a.score, a.evaluated_at,
         (SELECT COUNT(*) FROM group_students gs WHERE gs.group_id = g.id) as group_size
       FROM assignment a
       JOIN groups g ON a.id = g.assignment_id
       JOIN group_students gs ON g.id = gs.group_id
       WHERE gs.student_id = ? AND a.status = 'closed' AND a.score IS NOT NULL
-      ORDER BY a.evaluated_at DESC
+      ORDER BY a.id ASC
     `;
 
     db.all(sql, [studentId], (err, assignments) => {
@@ -379,6 +379,23 @@ export const getStudentScores = (studentId) => {
         assignments: assignments,
         averageScore: averageScore
       });
+    });
+  });
+};
+
+export const getAssignmentById = (assignmentId) => {
+  return new Promise((resolve, reject) => {
+    const sql = `
+      SELECT id, question, answer, score, status, created_at, evaluated_at, teacher_id
+      FROM assignment
+      WHERE id = ?
+    `;
+    db.get(sql, [assignmentId], (err, assignment) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(assignment); // single assignment returned
+      }
     });
   });
 };

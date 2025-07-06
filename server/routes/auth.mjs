@@ -5,8 +5,8 @@ import { isLoggedIn } from '../middleware/auth.mjs';
 const router = express.Router();
 
 router.get('/', isLoggedIn, (req, res) => {
-  const { id, name, email, role } = req.user;
-  res.json({ id, name, email, role });
+  const { id, name, surname, email, role } = req.user;
+  res.json({ id, name,surname, email, role });
 });
 
 router.post('/login', (req, res, next) => {
@@ -21,6 +21,7 @@ router.post('/login', (req, res, next) => {
         user: {
           id: user.id,
           name: user.name,
+          surname: user.surname,
           email: user.email,
           role: user.role
         }

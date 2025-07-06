@@ -93,7 +93,6 @@ function StudentAssignment({ studentId, refreshTrigger }) {
         credentials: 'include',
         body: JSON.stringify({ answer }),
       });
-      //setExpandedAssignment(null); // Close form after submission
       if (response.ok) {
         setExpandedAssignment(null); // Close form after submission
         const data = await response.json();
@@ -112,7 +111,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
 
         if(response.status === 409) {
           setError('⚠️ This assignment has been closed and no longer accepts answers');
-          fetchStudentAssignments(); // Reload assignments to show updated state
+          fetchStudentAssignments(); 
         }else{
             setError(errorData.message || 'Error during answer submission');
         }
@@ -156,11 +155,12 @@ function StudentAssignment({ studentId, refreshTrigger }) {
           {closedAssignments.length > 0 && (
             <div className="mt-3">
               <h6 className='text-start d-block fw-bold'>Score Details:</h6>
-              <Table responsive size="sm">
+              <Table responsive striped hover>
                 <thead>
                   <tr>
                     <th>ID</th>
                     <th>Question</th>
+                    <th>Final Answer</th>
                     <th>Group</th>
                     <th>Score</th>
                     <th>Evaluation Date</th>
@@ -169,10 +169,15 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                 <tbody>
                   {closedAssignments.map(assignment => (
                     <tr key={assignment.id}>
-                      <td><strong>#{assignment.id}</strong></td>
+                      <td><strong>{assignment.id}</strong></td>
                       <td style={{ textAlign: 'center' }}>
                         <div style={{ maxWidth: '200px', margin: '0 auto' }}>
                           {assignment.question}
+                        </div>
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <div style={{ maxWidth: '200px', margin: '0 auto' }} className="text-muted">
+                          {assignment.answer}
                         </div>
                       </td>
                       <td>
@@ -190,7 +195,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                       </td>
                       <td>
                         <small>
-                          {new Date(assignment.evaluated_at).toLocaleDateString('en-US')}
+                          {new Date(assignment.evaluated_at).toLocaleDateString('it-IT')}
                         </small>
                       </td>
                     </tr>
@@ -246,7 +251,7 @@ function StudentAssignment({ studentId, refreshTrigger }) {
                         </Badge>
                       </td>
                       <td>
-                        <small>{new Date(assignment.created_at).toLocaleDateString('en-US')}</small>
+                        <small>{new Date(assignment.created_at).toLocaleDateString('')}</small>
                       </td>
                       <td>
                         <Button 

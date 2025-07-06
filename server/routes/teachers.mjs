@@ -54,7 +54,8 @@ router.post('/:teacherId/validate-group', isLoggedIn, async (req, res) => {
 
 router.get('/:teacherId/class-status', isLoggedIn, async (req, res) => {
   try {
-    const classStatus = await getClassStatusAllStudents();
+    const teacherId = parseInt(req.params.teacherId);
+    const classStatus = await getClassStatusAllStudents(teacherId);
     if (req.user.role !== 'teacher' || req.user.id !== parseInt(req.params.teacherId)) {
       return res.status(403).json({ message: 'Forbidden' });
     }

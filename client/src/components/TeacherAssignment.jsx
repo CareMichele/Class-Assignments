@@ -9,6 +9,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
   const [showEvaluateModal, setShowEvaluateModal] = useState(false);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
   const [score, setScore] = useState('');
+  const [warning, setWarning] = useState('');
 
   // Load teacher's assignments
   useEffect(() => {
@@ -48,6 +49,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
     setSelectedAssignment(null);
     setScore('');
     setError('');
+    setWarning('');
   };
 
   const submitEvaluation = async () => {
@@ -55,32 +57,67 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
       setError('Score must be between 0 and 30');
       return;
     }
+    setLoading(true);
+    setError('');
+    setWarning('');
     try{
-        const response = await fetch(`http://localhost:3001/api/assignments/${selectedAssignment.id}/evaluation`, {
-            method: 'PUT',
-            headers: {
-            'Content-Type': 'application/json',
-            },
-            credentials: 'include',
-            body: JSON.stringify({ score: parseFloat(score) }),
-        });
+      //verify if answer is changed 
+      const checkResponse = await fetch(`http://localhost:3001/api/assignments/${selectedAssignment.id}/check-answer`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ answer: selectedAssignment.answer }), //answer that teacher is looking at
+      });
 
-        if (response.ok) {
-            await fetchTeacherAssignments();
-            setShowEvaluateModal(false);
-            setSelectedAssignment(null);
-            setScore('');
-            setError('');
+      if (!checkResponse.ok) {
+        throw new Error('Failed to check answer');
+      }
 
-            if (onAssignmentEvaluated) {
-                onAssignmentEvaluated(); // Notify parent that assignment was evaluated
-            }
-        } else {
-            const errorData = await response.json();
-            setError(errorData.message || 'Error during evaluation');
-        }
+      const checkResult = await checkResponse.json();
+
+      if (!checkResult.isSame) {
+        setWarning('⚠️ Warning: The answer has been modified while you were evaluating.');
+      
+        setSelectedAssignment({
+          ...selectedAssignment,
+          answer: checkResult.currentAnswer, // Update with the latest answer
+        })
+
+        setLoading(false);
+        return;
+      }
+
+      //answer not changed
+      const response = await fetch(`http://localhost:3001/api/assignments/${selectedAssignment.id}/evaluation`, {
+          method: 'PUT',
+          headers: {
+          'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({ score: parseFloat(score) }),
+      });
+
+      if (response.ok) {
+          await fetchTeacherAssignments();
+          setShowEvaluateModal(false);
+          setSelectedAssignment(null);
+          setScore('');
+          setError('');
+          setWarning('');
+
+          if (onAssignmentEvaluated) {
+              onAssignmentEvaluated(); // Notify parent that assignment was evaluated
+          }
+      } else {
+          const errorData = await response.json();
+          setError(errorData.message || 'Error during evaluation');
+      }
     }catch (err) {
       setError('Error during evaluation. Please try again.');
+    }finally{
+      setLoading(false);
     }
   }
 
@@ -117,7 +154,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
               <tbody>
                 {assignments.map((assignment) => (
                   <tr key={assignment.id}>
-                    <td>{assignment.id}</td>
+                    <td><strong>{assignment.id}</strong></td>
                     <td><div style={{maxWidth: '200px'}}>
                         {assignment.question}
                         </div>
@@ -126,10 +163,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
                         {assignment.answer ? (
                         <div style={{ maxWidth: '150px' }}>
                           <p className="text-muted">
-                            {assignment.answer.length > 30 
-                              ? `${assignment.answer.substring(0, 30)}...`
-                              : assignment.answer
-                            }
+                           {assignment.answer}
                           </p>
                         </div>
                       ) : (
@@ -186,6 +220,8 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
               {/* Show any errors in modal */}
               {error && <Alert variant="danger">{error}</Alert>}
 
+              {warning && <Alert variant="warning">{warning}</Alert>}
+
               <div className="mb-3">
                 <h6>📋 Question:</h6>
                 <div className="bg-light p-3 rounded border">
@@ -210,7 +246,7 @@ function TeacherAssignment({teacherId,refreshTrigger, onAssignmentEvaluated}) {
               <div className="mb-3">
                 <h6>✏️ Students' Answer:</h6>
                 <div 
-                  className="bg-light p-3 rounded border" 
+                  className={`p-3 rounded border ${warning.includes('modified') ? 'bg-warning' : 'bg-light'}`}
                   style={{ 
                     maxHeight: '300px', 
                     overflowY: 'auto',
